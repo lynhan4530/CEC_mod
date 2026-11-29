@@ -447,10 +447,20 @@ namespace CecMod
                 MethodInfo planningVis = _runtimeType.GetMethod("PlanningLaunchVisibility", AllStatic);
                 if (planningVis != null)
                 {
+                    MethodInfo prefix = typeof(EgBridge).GetMethod(
+                        nameof(PlanningLaunchVisibility_Prefix),
+                        AllStatic);
                     MethodInfo postfix = typeof(EgBridge).GetMethod(
                         nameof(PlanningLaunchVisibility_Postfix),
                         AllStatic);
-                    _harmony.Patch(planningVis, postfix: new HarmonyMethod(postfix));
+                    MethodInfo finalizer = typeof(EgBridge).GetMethod(
+                        nameof(PlanningLaunchVisibility_Finalizer),
+                        AllStatic);
+                    _harmony.Patch(
+                        planningVis,
+                        prefix: new HarmonyMethod(prefix),
+                        postfix: new HarmonyMethod(postfix),
+                        finalizer: new HarmonyMethod(finalizer));
                 }
 
                 MethodInfo planningCantSee = _runtimeType.GetMethod("PlanningLaunchCantSee", AllStatic);
@@ -609,6 +619,18 @@ namespace CecMod
             }
         }
 
+        private static void PlanningLaunchVisibility_Prefix(Ammunition ammo, out AmmunitionParameters __state)
+        {
+            __state = RemoteEngagementPatch.ActiveSensorRangeAmmo;
+            RemoteEngagementPatch.ActiveSensorRangeAmmo = ammo?._ap;
+        }
+
+        private static Exception PlanningLaunchVisibility_Finalizer(AmmunitionParameters __state, Exception __exception)
+        {
+            RemoteEngagementPatch.ActiveSensorRangeAmmo = __state;
+            return __exception;
+        }
+
         private static void PlanningLaunchVisibility_Postfix(
             ObjectBase host,
             ObjectBase target,
@@ -632,10 +654,7 @@ namespace CecMod
                 }
 
                 AmmunitionParameters ap = ammo._ap;
-                bool isSarh = CecCapability.IsSarhMissile(ap);
-                bool hasMidCourseDatalink = ap._midCourseCorrection != null
-                                            && ap._midCourseCorrection.AllowsLauncherGuidance;
-                if (!isSarh && !hasMidCourseDatalink)
+                if (!RemoteEngagementPatch.SupportsCooperativeGuidance(ap))
                     return;
 
                 float distToTarget = CecCapability.HorizontalDistance(
@@ -649,7 +668,7 @@ namespace CecMod
 
                 if (CecCapability.CanPerformLaunchOnRemote(host, ap, target))
                 {
-                    __result = Mathf.Max(distToTarget + 50f, 25f);
+                    __result = float.MaxValue;
                     return;
                 }
 
@@ -917,6 +936,13 @@ namespace CecMod
                     || ammo?._ap == null
                     || target == null
                     || !target.isAirTarget())
+                {
+                    return;
+                }
+
+                // Standalone IR / fire-and-forget weapons (e.g. AIM-9M, R-73) require no FCR or
+                // launcher datalink; preserve ExtendedGuidance's -1f (unlimited FCR) return value.
+                if (!RemoteEngagementPatch.SupportsCooperativeGuidance(ammo._ap))
                 {
                     return;
                 }

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -9,13 +11,16 @@ namespace CecMod
     {
         public const string PluginGuid = "com.cecmod.seapower";
         public const string PluginName = "Sea Power CEC";
-        public const string PluginVersion = "0.4.1";
+        public const string PluginVersion = "0.9.4";
 
         /// <summary>Shared logger for the patches.</summary>
         internal static ManualLogSource Log;
 
         /// <summary>True once Harmony patches and bridges have been applied.</summary>
         internal static bool IsLoaded { get; private set; }
+
+        /// <summary>Per-class Harmony patch failures recorded during initialization, if any.</summary>
+        internal static readonly List<string> PatchErrors = new List<string>();
 
         private void Awake()
         {
@@ -32,17 +37,37 @@ namespace CecMod
 
             IsLoaded = true;
             Log = logger ?? BepInEx.Logging.Logger.CreateLogSource(PluginName);
+            PatchErrors.Clear();
 
             var harmony = new Harmony(PluginGuid);
-            harmony.PatchAll(typeof(CecPlugin).Assembly);
-            EgBridge.Initialize(harmony);
-
-            if (CecDebugOverlay.Instance == null)
+            Type[] types = AccessTools.GetTypesFromAssembly(typeof(CecPlugin).Assembly);
+            for (int i = 0; i < types.Length; i++)
             {
-                var go = new UnityEngine.GameObject("CecDebugHost");
-                UnityEngine.Object.DontDestroyOnLoad(go);
-                go.AddComponent<CecDebugOverlay>();
+                Type type = types[i];
+                if (type == null || !type.IsDefined(typeof(HarmonyPatch), inherit: true))
+                    continue;
+
+                try
+                {
+                    harmony.CreateClassProcessor(type).Patch();
+                }
+                catch (Exception ex)
+                {
+                    PatchErrors.Add($"{type.Name}: {ex.Message}");
+                    Log.LogError($"[CEC] Harmony patch failed for {type.FullName}: {ex}");
+                }
             }
+
+            try
+            {
+                EgBridge.Initialize(harmony);
+            }
+            catch (Exception ex)
+            {
+                Log.LogWarning($"[CEC] EgBridge.Initialize failed: {ex}");
+            }
+
+            CecDebugOverlay.EnsureHostExists();
 
             CecDebugOverlay.LogToDm($"{PluginName} {PluginVersion} loaded — Cooperative Engagement Capability active.", "cyan");
             Log.LogInfo($"{PluginName} {PluginVersion} loaded — Cooperative Engagement Capability active.");

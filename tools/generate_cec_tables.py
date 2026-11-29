@@ -47,7 +47,8 @@ SYNTHETIC_KNOWN = {
     "eu_JUWL", "eu_aster_datalink",
     "eu_EMPAR_2", "eu_KRONOS_guidance", "eu_MFRA_guidance", "eu_SAMPSON_guidance", "EMPAR_2",
     "spa_SCOMBA_v1", "DD115_TacticalDatalink", "Mk92_Mod12_MCG", "LJG-318",
-    "Link-16_Receiver", "eu_GPS_Receiver", "F16_GPS_Link", "IAF_GPS_Link", "GPS_Link", "WZ-8_Datalink"
+    "Link-16_Receiver", "eu_GPS_Receiver", "F16_GPS_Link", "IAF_GPS_Link", "GPS_Link", "WZ-8_Datalink",
+    "ROC_F16V_GPSLink", "FFM_Missile_Datalink_Proxy", "CMRC_Radio", "GPS_Receiver", "PLA_LargeUnit_Datalink"
 }
 
 PURE_CW_KNOWN = {
@@ -55,7 +56,8 @@ PURE_CW_KNOWN = {
     "MK-95", "MK-115", "MK92_FCS", "MK92_Mod6_FCS", "MK92_Mod12_FCS",
     "eu_CEROS-200_CWI", "dk_iver_CEROS-200_CWI",
     "eu_stir120", "eu_stir180", "eu_stir240", "Stir", "STIR-180", "STIR-240",
-    "Front_Dome", "rfn_mr90", "rfn_3r90m", "LJG-316"
+    "Front_Dome", "rfn_mr90", "rfn_3r90m", "LJG-316",
+    "ROC_CY_STIR180", "ROC_GW3_STIR180", "DD115_FCS3A_Illuminator", "CEAMOUNT"
 }
 
 def normalize_key(k: str) -> str:

@@ -19,7 +19,10 @@ namespace CecMod
 
         private static Rect _windowRect = new Rect(720f, 60f, 540f, 620f);
         private static Vector2 _scrollPos = Vector2.zero;
-        private bool _isMouseOver;
+        private static bool _isMouseOverStatic;
+        private static bool _bringToFrontPending;
+        private static int _lastDmDrawFrame = -1;
+        private static float _lastOverlayErrorLogTime = -10f;
 
         private static Type _attackingStateType;
         private static System.Reflection.FieldInfo _attackingTargetItemField;
@@ -57,6 +60,33 @@ namespace CecMod
             return curType == _attackingStateType ? cur : null;
         }
 
+        internal static void EnsureHostExists()
+        {
+            if (Instance != null)
+                return;
+
+            var go = new GameObject("CecDebugHost")
+            {
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            go.AddComponent<CecDebugOverlay>();
+        }
+
+        internal static void ToggleOpen()
+        {
+            IsOpen = !IsOpen;
+            if (IsOpen)
+            {
+                _bringToFrontPending = true;
+                EnsureHostExists();
+            }
+            else
+            {
+                SetMouseOverStatic(false);
+            }
+        }
+
         private void Awake()
         {
             Instance = this;
@@ -71,33 +101,39 @@ namespace CecMod
             }
         }
 
-        private void SetMouseOver(bool over)
+        private static void SetMouseOverStatic(bool over)
         {
-            if (_isMouseOver == over)
-                return;
-
-            _isMouseOver = over;
             if (!Singleton<MouseControlState>.InstanceExists())
+            {
+                _isMouseOverStatic = false;
                 return;
+            }
 
             if (over)
             {
+                _isMouseOverStatic = true;
                 Singleton<MouseControlState>.Instance.setMouseIsOverUIWindow(isOverUIWindow: true);
             }
-            else if (!DM._isMouseOver)
+            else if (_isMouseOverStatic)
             {
-                Singleton<MouseControlState>.Instance.setMouseIsOverUIWindow(isOverUIWindow: false);
+                _isMouseOverStatic = false;
+                if (!DM._isMouseOver)
+                {
+                    Singleton<MouseControlState>.Instance.setMouseIsOverUIWindow(isOverUIWindow: false);
+                }
             }
         }
 
         private void OnDisable()
         {
-            SetMouseOver(false);
+            SetMouseOverStatic(false);
         }
 
         private void OnDestroy()
         {
-            SetMouseOver(false);
+            SetMouseOverStatic(false);
+            if (Instance == this)
+                Instance = null;
         }
 
         private void Update()
@@ -108,184 +144,241 @@ namespace CecMod
                 DM._allowDMHotkey = true;
             }
 
-            // Keyboard shortcut: Ctrl + F10 when DM is active
-            if (Input.GetKeyDown(KeyCode.F10))
+            if (!IsOpen && _isMouseOverStatic)
             {
-                if (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
-                {
-                    IsOpen = !IsOpen;
-                    if (!IsOpen)
-                        SetMouseOver(false);
-                }
-            }
-
-            if (!IsOpen && _isMouseOver)
-            {
-                SetMouseOver(false);
+                SetMouseOverStatic(false);
             }
         }
 
         private void OnGUI()
         {
-            if (!IsOpen)
+            if (Mathf.Abs(Time.frameCount - _lastDmDrawFrame) > 2)
             {
-                SetMouseOver(false);
+                RenderOverlayGui(fromDmDrawAll: false);
+            }
+        }
+
+        internal static void RenderOverlayGui(bool fromDmDrawAll)
+        {
+            if (fromDmDrawAll)
+            {
+                _lastDmDrawFrame = Time.frameCount;
+            }
+
+            Event e = Event.current;
+            if (e != null && e.type == EventType.KeyDown && e.keyCode == KeyCode.F10 && (e.alt || e.control))
+            {
+                ToggleOpen();
+                e.Use();
+            }
+
+            if (Singleton<InputHandler>.InstanceExists() && Singleton<InputHandler>.Instance.menuOpen)
+            {
+                SetMouseOverStatic(false);
                 return;
             }
 
-            _windowRect = GUI.Window(8899, _windowRect, DrawWindow, "CEC Datalink & Engagement Diagnostics (Ctrl+F10)");
+            if (!IsOpen)
+            {
+                SetMouseOverStatic(false);
+                return;
+            }
+
+            _windowRect.x = Mathf.Clamp(_windowRect.x, 0f, Mathf.Max(0f, Screen.width - _windowRect.width));
+            _windowRect.y = Mathf.Clamp(_windowRect.y, 0f, Mathf.Max(0f, Screen.height - _windowRect.height));
+            _windowRect = GUI.Window(8899, _windowRect, DrawWindowStatic, "CEC Datalink & Engagement Diagnostics (Alt+F10 / Ctrl+F10)");
             _windowRect.x = Mathf.Clamp(_windowRect.x, 0f, Mathf.Max(0f, Screen.width - _windowRect.width));
             _windowRect.y = Mathf.Clamp(_windowRect.y, 0f, Mathf.Max(0f, Screen.height - _windowRect.height));
 
-            bool over = IsOpen && _windowRect.Contains(Event.current.mousePosition);
-            SetMouseOver(over);
+            if (_bringToFrontPending)
+            {
+                GUI.BringWindowToFront(8899);
+                _bringToFrontPending = false;
+            }
+
+            bool over = IsOpen && Event.current != null && _windowRect.Contains(Event.current.mousePosition);
+            SetMouseOverStatic(over);
         }
 
-        private void DrawWindow(int windowId)
+        private static void DrawWindowStatic(int windowId)
         {
             GUI.DragWindow(new Rect(0f, 0f, _windowRect.width - 30f, 25f));
             if (GUI.Button(new Rect(_windowRect.width - 25f, 3f, 20f, 20f), "X"))
             {
                 IsOpen = false;
-                SetMouseOver(false);
+                SetMouseOverStatic(false);
                 return;
             }
 
-            GUILayout.BeginArea(new Rect(10f, 25f, _windowRect.width - 20f, _windowRect.height - 35f));
-            _scrollPos = GUILayout.BeginScrollView(_scrollPos);
-
-            ObjectBase selected = Singleton<RenderPosition>.InstanceExists()
-                ? Singleton<RenderPosition>.Instance.getSelectedObject()
-                : null;
-
-            // 1. Shooter Platform Telemetry
-            GUILayout.Label("<color=cyan><b>=== SHOOTER (SELECTED PLATFORM) ===</b></color>");
-            if (selected != null)
+            bool areaStarted = false;
+            bool scrollStarted = false;
+            try
             {
-                string iniName = selected._obp?._objectIniName ?? "Unknown";
-                var profile = CecCapability.GetPlatformProfile(selected);
-                var network = CecCapability.GetPlatformNetwork(selected);
-                bool airEmcon = CecCapability.IsPlatformInAirRadarEmcon(selected);
-                bool surfEmcon = CecCapability.IsPlatformInSurfaceRadarEmcon(selected);
+                GUILayout.BeginArea(new Rect(10f, 25f, _windowRect.width - 20f, _windowRect.height - 35f));
+                areaStarted = true;
+                _scrollPos = GUILayout.BeginScrollView(_scrollPos);
+                scrollStarted = true;
 
-                GUILayout.Label($"<b>Unit:</b> {selected.FullIDData()} ({iniName})");
-                GUILayout.Label($"<b>CEC Tier:</b> {FormatTier(profile.CecTier)}");
-                GUILayout.Label($"<b>Datalinks:</b> {FormatDatalinks(profile.Datalinks)}");
-                GUILayout.Label($"<b>Network:</b> {network}  |  <b>Gateway:</b> {(profile.IsGateway ? "<color=lime>YES</color>" : "No")}");
-                
-                string emconAirStr = airEmcon ? "<color=yellow>ACTIVE (RADARS OFF)</color>" : "<color=lime>RADARS ON</color>";
-                string emconSurfStr = surfEmcon ? "<color=yellow>ACTIVE (RADARS OFF)</color>" : "<color=lime>RADARS ON</color>";
-                GUILayout.Label($"<b>Air EMCON:</b> {emconAirStr}  |  <b>Surface EMCON:</b> {emconSurfStr}");
-
-                // Radars list
-                DrawRadarSummary(selected);
-            }
-            else
-            {
-                GUILayout.Label("<color=grey>No platform currently selected.</color>");
-            }
-
-            GUILayout.Space(10f);
-
-            // 2. Aimed / Hovered Target Telemetry
-            GUILayout.Label("<color=cyan><b>=== TARGET EVALUATION ===</b></color>");
-            ObjectBase target = GetAimedOrHoveredTarget(selected, out bool isFallbackContact);
-            if (selected != null && target != null)
-            {
-                float distNm = CecCapability.HorizontalDistance(selected.transform.position, target.transform.position) * 0.036285132f;
-                float altFt = target.transform.position.y * 220.47266f;
-                float mastY = CecCapability.DatalinkMastHeight(selected, requireRadarOn: false);
-                float horizonNm = RadarCalculator.getRadarHorizon(Mathf.Max(mastY, CecCapability.MinDatalinkMastUnity), target.VisibleAltitude, visual: false, 0f) * 0.036285132f;
-                
-                bool spottedLocally = selected._spottedObjects != null && selected._spottedObjects.Contains(target);
-                bool localSight = CecCapability.HasLocalRadarSight(selected, target);
-
-                GUILayout.Label($"<b>Target:</b> {target.FullIDData()}{(isFallbackContact ? " <color=grey>(Nearest Air Contact)</color>" : "")}");
-                GUILayout.Label($"<b>Distance:</b> {distNm:F1} nmi  |  <b>Alt:</b> {altFt:F0} ft");
-                GUILayout.Label($"<b>Radar Horizon:</b> {horizonNm:F1} nmi (Mast: {mastY * 220.47266f:F0} ft)");
-                GUILayout.Label($"<b>Organic Spot:</b> {(spottedLocally ? "<color=lime>YES</color>" : "<color=yellow>NO (Consort Sighted)</color>")}");
-                GUILayout.Label($"<b>Local Radar Sight:</b> {(localSight ? "<color=lime>TRUE</color>" : "<color=yellow>FALSE (Cooperative Track Required)</color>")}");
-
-                GUILayout.Space(5f);
-
-                // 3. Best Cooperative Consort
-                GUILayout.Label("<color=cyan><b>=== COOPERATIVE CONSORT ===</b></color>");
-                ObjectBase consort = CecCapability.FindBestTrackingCooperator(selected, target, enforceReach: false);
-                if (consort != null)
+                if (CecPlugin.PatchErrors.Count > 0)
                 {
-                    var consortProf = CecCapability.GetPlatformProfile(consort);
-                    var interaction = CecCapability.EvaluateInteraction(selected, consort);
-                    float linkDist = CecCapability.HorizontalDistance(selected.transform.position, consort.transform.position);
-                    float consortDistNm = linkDist * 0.036285132f;
-                    bool inReach = CecCapability.ArePlatformsInDatalinkReach(selected, consort, linkDist);
-                    float maxReachNm = CecCapability.GetDatalinkMaxReachNm(selected, consort);
-                    string maxReachStr = float.IsPositiveInfinity(maxReachNm) ? "SATCOM (Unlimited)" : $"{maxReachNm:F1} nmi";
+                    GUILayout.Label("<color=red><b>=== HARMONY PATCH ERRORS ===</b></color>");
+                    for (int i = 0; i < CecPlugin.PatchErrors.Count; i++)
+                    {
+                        GUILayout.Label($"<color=orange>• {CecPlugin.PatchErrors[i]}</color>");
+                    }
+                    GUILayout.Space(8f);
+                }
 
-                    GUILayout.Label($"<b>Consort:</b> {consort.FullIDData()} ({consort._obp?._objectIniName})");
-                    GUILayout.Label($"<b>Consort Tier:</b> {FormatTier(consortProf.CecTier)}  |  <b>Link:</b> {FormatDatalinks(consortProf.Datalinks)}");
-                    GUILayout.Label($"<b>Consort Range:</b> {consortDistNm:F1} nmi (Max: {maxReachStr})  |  <b>Horizon Reach:</b> {(inReach ? "<color=lime>IN REACH</color>" : "<color=red>OUT OF REACH</color>")}");
-                    GUILayout.Label($"<b>Interaction:</b> <color=lime>{interaction}</color>");
+                ObjectBase selected = Singleton<RenderPosition>.InstanceExists()
+                    ? Singleton<RenderPosition>.Instance.getSelectedObject()
+                    : null;
+
+                // 1. Shooter Platform Telemetry
+                GUILayout.Label("<color=cyan><b>=== SHOOTER (SELECTED PLATFORM) ===</b></color>");
+                if (selected != null)
+                {
+                    string iniName = selected._obp?._objectIniName ?? "Unknown";
+                    var profile = CecCapability.GetPlatformProfile(selected);
+                    var network = CecCapability.GetPlatformNetwork(selected);
+                    bool airEmcon = CecCapability.IsPlatformInAirRadarEmcon(selected);
+                    bool surfEmcon = CecCapability.IsPlatformInSurfaceRadarEmcon(selected);
+
+                    GUILayout.Label($"<b>Unit:</b> {selected.FullIDData()} ({iniName})");
+                    GUILayout.Label($"<b>CEC Tier:</b> {FormatTier(profile.CecTier)}");
+                    GUILayout.Label($"<b>Datalinks:</b> {FormatDatalinks(profile.Datalinks)}");
+                    GUILayout.Label($"<b>Network:</b> {network}  |  <b>Gateway:</b> {(profile.IsGateway ? "<color=lime>YES</color>" : "No")}");
+                    
+                    string emconAirStr = airEmcon ? "<color=yellow>ACTIVE (RADARS OFF)</color>" : "<color=lime>RADARS ON</color>";
+                    string emconSurfStr = surfEmcon ? "<color=yellow>ACTIVE (RADARS OFF)</color>" : "<color=lime>RADARS ON</color>";
+                    GUILayout.Label($"<b>Air EMCON:</b> {emconAirStr}  |  <b>Surface EMCON:</b> {emconSurfStr}");
+
+                    // Radars list
+                    DrawRadarSummary(selected);
                 }
                 else
                 {
-                    GUILayout.Label("<color=red>No cooperative consort currently tracking this target.</color>");
+                    GUILayout.Label("<color=grey>No platform currently selected.</color>");
                 }
 
-                GUILayout.Space(5f);
+                GUILayout.Space(10f);
 
-                // 4. Weapon & Telemetry Tag
-                GUILayout.Label("<color=cyan><b>=== WEAPON GATING & HOVER TELEMETRY ===</b></color>");
-                Ammunition ammo = GetCurrentAmmunition(selected);
-                if (ammo?._ap != null)
+                // 2. Aimed / Hovered Target Telemetry
+                GUILayout.Label("<color=cyan><b>=== TARGET EVALUATION ===</b></color>");
+                ObjectBase target = GetAimedOrHoveredTarget(selected, out bool isFallbackContact);
+                if (selected != null && target != null)
                 {
-                    var missileProf = CecCapability.GetMissileProfile(ammo._ap);
-                    bool canLaunchRemote = CecCapability.CanPerformLaunchOnRemote(selected, ammo._ap, target);
-                    string hoverTag = CecCapability.GetHoverTelemetryTag(selected, ammo._ap, target);
+                    float distNm = CecCapability.HorizontalDistance(selected.transform.position, target.transform.position) * 0.036285132f;
+                    float altFt = target.transform.position.y * 220.47266f;
+                    float mastY = CecCapability.DatalinkMastHeight(selected, requireRadarOn: false);
+                    float horizonNm = RadarCalculator.getRadarHorizon(Mathf.Max(mastY, CecCapability.MinDatalinkMastUnity), target.VisibleAltitude, visual: false, 0f) * 0.036285132f;
+                    
+                    bool spottedLocally = selected._spottedObjects != null && selected._spottedObjects.Contains(target);
+                    bool localSight = CecCapability.HasLocalRadarSight(selected, target);
 
-                    GUILayout.Label($"<b>Ammo:</b> {ammo._ap._ammunitionFileName} ({missileProf.GuidanceFamily})");
-                    GUILayout.Label($"<b>Launch on Remote:</b> {(canLaunchRemote ? "<color=lime>ALLOWED</color>" : "<color=red>BLOCKED</color>")}");
-                    GUILayout.Label($"<b>Tooltip Tag:</b> {CleanTagForDisplay(hoverTag)}");
+                    GUILayout.Label($"<b>Target:</b> {target.FullIDData()}{(isFallbackContact ? " <color=grey>(Nearest Air Contact)</color>" : "")}");
+                    GUILayout.Label($"<b>Distance:</b> {distNm:F1} nmi  |  <b>Alt:</b> {altFt:F0} ft");
+                    GUILayout.Label($"<b>Radar Horizon:</b> {horizonNm:F1} nmi (Mast: {mastY * 220.47266f:F0} ft)");
+                    GUILayout.Label($"<b>Organic Spot:</b> {(spottedLocally ? "<color=lime>YES</color>" : "<color=yellow>NO (Consort Sighted)</color>")}");
+                    GUILayout.Label($"<b>Local Radar Sight:</b> {(localSight ? "<color=lime>TRUE</color>" : "<color=yellow>FALSE (Cooperative Track Required)</color>")}");
+
+                    GUILayout.Space(5f);
+
+                    // 3. Best Cooperative Consort
+                    GUILayout.Label("<color=cyan><b>=== COOPERATIVE CONSORT ===</b></color>");
+                    ObjectBase consort = CecCapability.FindBestTrackingCooperator(selected, target, enforceReach: false);
+                    if (consort != null)
+                    {
+                        var consortProf = CecCapability.GetPlatformProfile(consort);
+                        var interaction = CecCapability.EvaluateInteraction(selected, consort);
+                        float linkDist = CecCapability.HorizontalDistance(selected.transform.position, consort.transform.position);
+                        float consortDistNm = linkDist * 0.036285132f;
+                        bool inReach = CecCapability.ArePlatformsInDatalinkReach(selected, consort, linkDist);
+                        float maxReachNm = CecCapability.GetDatalinkMaxReachNm(selected, consort);
+                        string maxReachStr = float.IsPositiveInfinity(maxReachNm) ? "SATCOM (Unlimited)" : $"{maxReachNm:F1} nmi";
+
+                        GUILayout.Label($"<b>Consort:</b> {consort.FullIDData()} ({consort._obp?._objectIniName})");
+                        GUILayout.Label($"<b>Consort Tier:</b> {FormatTier(consortProf.CecTier)}  |  <b>Link:</b> {FormatDatalinks(consortProf.Datalinks)}");
+                        GUILayout.Label($"<b>Consort Range:</b> {consortDistNm:F1} nmi (Max: {maxReachStr})  |  <b>Horizon Reach:</b> {(inReach ? "<color=lime>IN REACH</color>" : "<color=red>OUT OF REACH</color>")}");
+                        GUILayout.Label($"<b>Interaction:</b> <color=lime>{interaction}</color>");
+                    }
+                    else
+                    {
+                        GUILayout.Label("<color=red>No cooperative consort currently tracking this target.</color>");
+                    }
+
+                    GUILayout.Space(5f);
+
+                    // 4. Weapon & Telemetry Tag
+                    GUILayout.Label("<color=cyan><b>=== WEAPON GATING & HOVER TELEMETRY ===</b></color>");
+                    Ammunition ammo = GetCurrentAmmunition(selected);
+                    if (ammo?._ap != null)
+                    {
+                        var missileProf = CecCapability.GetMissileProfile(ammo._ap);
+                        bool canLaunchRemote = CecCapability.CanPerformLaunchOnRemote(selected, ammo._ap, target);
+                        string hoverTag = CecCapability.GetHoverTelemetryTag(selected, ammo._ap, target);
+
+                        GUILayout.Label($"<b>Ammo:</b> {ammo._ap._ammunitionFileName} ({missileProf.GuidanceFamily})");
+                        GUILayout.Label($"<b>Launch on Remote:</b> {(canLaunchRemote ? "<color=lime>ALLOWED</color>" : "<color=red>BLOCKED</color>")}");
+                        GUILayout.Label($"<b>Tooltip Tag:</b> {CleanTagForDisplay(hoverTag)}");
+                    }
+                    else
+                    {
+                        GUILayout.Label("<color=grey>No attack ammunition currently selected.</color>");
+                    }
+
+                    DrawWeaponStateSummary(selected, target, ammo);
                 }
                 else
                 {
-                    GUILayout.Label("<color=grey>No attack ammunition currently selected.</color>");
+                    GUILayout.Label("<color=grey>Hover or select a contact in AttackingState to evaluate telemetry.</color>");
+                    if (selected != null && FindDiagnosticWeaponSystem(selected, null, null) != null)
+                    {
+                        DrawWeaponStateSummary(selected, null, GetCurrentAmmunition(selected));
+                    }
                 }
 
-                DrawWeaponStateSummary(selected, target, ammo);
-            }
-            else
-            {
-                GUILayout.Label("<color=grey>Hover or select a contact in AttackingState to evaluate telemetry.</color>");
-                if (selected != null && FindDiagnosticWeaponSystem(selected, null, null) != null)
+                if (selected != null)
                 {
-                    DrawWeaponStateSummary(selected, null, GetCurrentAmmunition(selected));
+                    GUILayout.Space(5f);
+                    Ammunition diagAmmo = GetBestAawAmmoForDiagnostics(selected, target);
+                    DrawAutoEngageDiagnostics(selected, target, diagAmmo);
+                }
+
+                GUILayout.Space(15f);
+
+                // 5. Interactive Action Buttons
+                GUILayout.Label("<color=cyan><b>=== ACTIONS ===</b></color>");
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Log Snapshot to F10 Event Log"))
+                {
+                    SendSnapshotToDmLog(selected, target);
+                }
+                if (selected != null && GUILayout.Button("Toggle Ship EMCON"))
+                {
+                    ToggleShipEmcon(selected);
+                }
+                GUILayout.EndHorizontal();
+            }
+            catch (Exception ex)
+            {
+                if (areaStarted)
+                {
+                    GUILayout.Label($"<color=red><b>Overlay Error:</b> {ex.GetType().Name}: {ex.Message}</color>");
+                }
+                float now = Time.realtimeSinceStartup;
+                if (now - _lastOverlayErrorLogTime >= 5f)
+                {
+                    _lastOverlayErrorLogTime = now;
+                    CecPlugin.Log?.LogWarning($"[CEC] Overlay DrawWindow error: {ex}");
                 }
             }
-
-            if (selected != null)
+            finally
             {
-                GUILayout.Space(5f);
-                Ammunition diagAmmo = GetBestAawAmmoForDiagnostics(selected, target);
-                DrawAutoEngageDiagnostics(selected, target, diagAmmo);
+                if (scrollStarted)
+                    GUILayout.EndScrollView();
+                if (areaStarted)
+                    GUILayout.EndArea();
             }
-
-            GUILayout.Space(15f);
-
-            // 5. Interactive Action Buttons
-            GUILayout.Label("<color=cyan><b>=== ACTIONS ===</b></color>");
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Log Snapshot to F10 Event Log"))
-            {
-                SendSnapshotToDmLog(selected, target);
-            }
-            if (selected != null && GUILayout.Button("Toggle Ship EMCON"))
-            {
-                ToggleShipEmcon(selected);
-            }
-            GUILayout.EndHorizontal();
-
-            GUILayout.EndScrollView();
-            GUILayout.EndArea();
         }
 
         private static void DrawRadarSummary(ObjectBase platform)
@@ -412,7 +505,7 @@ namespace CecMod
                 {
                     ObjectBase obj = kvp.Key;
                     Vehicle veh = kvp.Value;
-                    if (obj == null || obj.IsDestroyed || !obj.isAirTarget() || obj._taskforce == selected._taskforce)
+                    if (obj == null || !obj || obj.transform == null || obj.IsDestroyed || !obj.isAirTarget() || obj._taskforce == selected._taskforce)
                         continue;
 
                     float distSq = (obj.transform.position - shooterPos).sqrMagnitude;
@@ -922,7 +1015,7 @@ namespace CecMod
                 Rect cecBtnRect = new Rect(4f * (num5 + num6) + num, num3 + num2 * num4, num5, 20f);
                 if (GUI.Button(cecBtnRect, CecDebugOverlay.IsOpen ? "<color=lime>CEC Datalink</color>" : "CEC Datalink"))
                 {
-                    CecDebugOverlay.IsOpen = !CecDebugOverlay.IsOpen;
+                    CecDebugOverlay.ToggleOpen();
                 }
             }
             catch (Exception ex)
@@ -945,12 +1038,26 @@ namespace CecMod
                 Rect btnRect = new Rect(535f, 25f, 46f, 20f);
                 if (GUI.Button(btnRect, CecDebugOverlay.IsOpen ? "<color=lime>CEC</color>" : "CEC"))
                 {
-                    CecDebugOverlay.IsOpen = !CecDebugOverlay.IsOpen;
+                    CecDebugOverlay.ToggleOpen();
                 }
             }
             catch (Exception ex)
             {
                 CecPlugin.Log?.LogWarning($"[CEC] DoToolbarWindowPrefix error: {ex.Message}");
+            }
+        }
+
+        [HarmonyPatch(typeof(DM), "drawAll")]
+        [HarmonyPostfix]
+        public static void DrawAllPostfix()
+        {
+            try
+            {
+                CecDebugOverlay.RenderOverlayGui(fromDmDrawAll: true);
+            }
+            catch (Exception ex)
+            {
+                CecPlugin.Log?.LogWarning($"[CEC] DrawAllPostfix error: {ex.Message}");
             }
         }
     }

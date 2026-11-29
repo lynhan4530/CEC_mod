@@ -137,7 +137,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sea Power CEC (v0.9.0) — Interactive Datalink Matrix & Unit Database</title>
+  <title>Sea Power CEC (v0.9.4) — Interactive Datalink Matrix & Unit Database</title>
   <style>
     :root {
       --bg-main: #070d17;
@@ -368,14 +368,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
   <header>
-    <h1>Cooperative Engagement Capability (CEC) — v0.9.0</h1>
+    <h1>Cooperative Engagement Capability (CEC) — v0.9.4</h1>
     <p>Interactive Datalink Compatibility Matrix & Verified Platform / Radar / Missile Capability Database for <em>Sea Power: Naval Combat in the Missile Age</em></p>
     <div class="stats-bar">
       <div class="stat-pill"><strong>10×10</strong> Pairwise Datalink Matrix</div>
-      <div class="stat-pill"><strong>344</strong> Ships</div>
-      <div class="stat-pill"><strong>134</strong> Aircraft</div>
-      <div class="stat-pill"><strong>294</strong> Radars</div>
-      <div class="stat-pill"><strong>232</strong> Missiles</div>
+      <div class="stat-pill"><strong>455</strong> Ships &amp; SAMs</div>
+      <div class="stat-pill"><strong>225</strong> Aircraft</div>
+      <div class="stat-pill"><strong>438</strong> Radars</div>
+      <div class="stat-pill"><strong>283</strong> Missiles</div>
     </div>
   </header>
 

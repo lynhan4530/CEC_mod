@@ -1,39 +1,46 @@
-[h1]Cooperative Engagement Capability (CEC)[/h1]
+[h1]Cooperative Engagement Capability (CEC) — v0.9.4[/h1]
 
-Brings realistic ship-to-ship and airborne [b]Cooperative Engagement Capability (CEC)[/b], [b]NIFC-CA[/b], and [b]Engage-on-Remote / Forward Pass[/b] missile guidance to [i]Sea Power: Naval Combat in the Missile Age[/i] — with zero stock INI file overrides and full compatibility with both vanilla Sea Power and [b]ExtendedGuidance[/b].
+Brings authentic ship-to-ship and airborne [b]Cooperative Engagement Capability (CEC)[/b], [b]Launch-on-Remote (LOR)[/b], and [b]Engage-on-Remote / Forward Pass[/b] networked warfare to [i]Sea Power: Naval Combat in the Missile Age[/i] — with [b]zero INI file overrides[/b] and seamless support for both [b]Vanilla Sea Power[/b] and [b]ExtendedGuidance[/b].
+
+[b]Interactive Unit Database & 10x10 Datalink Matrix:[/b] [url=https://lynhan4530.github.io/CEC_mod/]https://lynhan4530.github.io/CEC_mod/[/url]
 
 [hr][/hr]
-[h2]Key Features[/h2]
+[h2]Real-World 3-Tier CEC & Datalink Engine[/h2]
+Evaluates [b]455 ships & SAM batteries, 225 aircraft, 438 radars, and 283 missiles[/b] in real time through a [b]10x10 datalink compatibility matrix[/b] and 4/3-earth radio-horizon physics:
 [list]
-[*][b]Engage-on-Remote & Launch-on-Remote (OTH & EMCON):[/b] Ships and aircraft can engage targets beyond their own radar mast horizon (OTH) or while keeping their own search/fire-control radars completely silent ([b]EMCON[/b]) whenever a networked AWACS or forward surface consort holds a live track and guidance coverage.
-[*][b]Cooperative Launch-Time Channel Sharing:[/b] When a launching ship's own Fire Control Radars (FCRs) are saturated, horizon-masked, destroyed, or silent in EMCON, qualifying consort illuminators/datalinks in the same CEC net automatically allocate guidance channels.
-[*][b]Dynamic Mid-Flight Handoff:[/b] If a missile loses connection to its guiding platform mid-flight (sunk launcher, horizon masking, radar damage, or EMCON), another networked ship, AWACS, or fighter within radar/uplink geometry smoothly assumes mid-course or terminal guidance after a realistic 3–8 second net re-acquisition window. Missiles actively guided by a live consort will no longer self-destruct as orphans if the launching ship is sunk.
-[*][b]ARH SAM & Air-to-Air Forward Pass:[/b] Supports cooperative mid-course datalink guidance and AWACS/fighter forward-pass handoff for modern ARH+MCC surface-to-air missiles ([i]SM-6, SM-2 Blk IIIC, ESSM Blk 2, Aster 15/30, CAMM, 40N6, 9M96, HHQ-9B[/i]) and networked air-to-air missiles ([i]AIM-120D, AIM-260, AIM-174B, Meteor, R-33/R-37M, PL-15/PL-17[/i]).
-[*][b]Doctrinal SARH Illuminator Enforcement:[/b] Strictly enforces real-world X-band / C-band Continuous Wave (CW) vs. Interrupted Continuous Wave (ICWI) vs. Track-Via-Missile (TVM) compatibility so incompatible fire-control radars never cross-guide SARH missiles.
-[*][b]Active Guider Bottom-Bar UI:[/b] Dynamically updates the missile status panel to display the unit currently guiding or illuminating the weapon in real time.
+[*][b]Tier 1 — Full CEC / "A-Shoot-B-Guide":[/b] Blind Over-The-Horizon (OTH) and silent [b]EMCON[/b] Launch-on-Remote via AWACS or surface consorts, third-party mid-course guidance, and [b]Forward Pass[/b] / [b]Own-Ship Terminal SARH LOR[/b]. Includes stealth [b]MADL / IFDL intra-flight isolation[/b] with airborne gateway bridging ([i]E-2D, F/A-18E/F Block III[/i]).
+[*][b]Tier 2 — Mid-Course Cooperative (Link 16 / HN-900 / Fort-TVM):[/b] Requires local radar lock to fire (no blind OTH launch), with consort/AWACS mid-course handoff and track rescue if the shooter enters EMCON, is jammed, loses LOS, or is sunk.
+[*][b]Tier 3 — Cold War Local Guidance Only (Link 11 / Legacy):[/b] Self-contained local FCR guidance only — datalinks act strictly as track relays with no fictional Cold War OTH blind-firing.
 [/list]
 
 [hr][/hr]
-[h2]4 Doctrinal CEC Networks[/h2]
-Units only share missile guidance within historically/doctrinally compatible datalink architectures (within line-of-sight / 4/3-earth radar horizon between active datalink terminals):
+[h2]Core Features[/h2]
 [list]
-[*][b]US / Allied CEC & NIFC-CA:[/b] Aegis Baselines, NTU, Flight III SPY-6, Australian CEAFAR, Japanese FCS-3A / OPY-1/2, E-2C/D Hawkeye, E-3 Sentry, E-7A Wedgetail, F-35, F-22, F/A-18E/F, F-15C/EX.
-[*][b]NATO / European PAAMS & APAR:[/b] Horizon / FREMM (EMPAR / Herakles), De Zeven Provinciën / Sachsen / Iver Huitfeldt (APAR), Type 45 (SAMPSON), Type 26 (Artisan), Eurofighter Typhoon, Rafale, Gripen, Erieye AWACS.
-[*][b]Soviet / Russian Fort, Poliment & Zaslon:[/b] Slava / Kirov (S-300F Fort), Gorshkov (Poliment), Shtil-1, A-50U Mainstay, Ka-31, MiG-31BM, Su-35S, Su-57.
-[*][b]Chinese PLA / PLAN "A-Shoot-B-Guide":[/b] Type 052C / 052D / 055 (Type 346/A/B), Type 054A / 054B, KJ-500, KJ-600, KJ-2000, J-20, J-16, J-15B/T, J-35.
+[*][b]Silent EMCON & Autonomous AI ("Weapons Free"):[/b] Tier 1 ships and fighters engage remote AWACS/consort tracks manually or under [i]Weapons Free[/i] without waking up their own radars.
+[*][b]Contextual Attack Hover Telemetry (Zero Map Clutter):[/b] Keeps the tactical map clean and shows color-coded qualification only when hovering an OTH target in attack mode:
+  [list]
+  [*][b]Green:[/b] [i]Forward Pass: {Consort} [{Illuminator}][/i] (Remote consort CW illuminator covers terminal SARH)
+  [*][b]Cyan:[/b] [i]CEC Track: {Guider} [{Protocol} | Tier 1][/i] (ARH blind OTH) or [i]CEC LOR: {Tracker} [Own {Illuminator} Terminal][/i]
+  [*][b]Yellow:[/b] [i]Cued via {Protocol} (Local radar lock required to fire)[/i] — attack cursor stays unlocked for pursuit/intercept orders.
+  [/list]
+[*][b]Dynamic Mid-Flight Handoff & Doctrinal SARH Families:[/b] Automatic consort/AWACS takeover on link loss or sunk launcher, instant standby CW illuminator wake-up, and strict X/C-band CW vs. ICWI vs. TVM illuminator compatibility.
+[*][b]Live Bottom-Bar Guider HUD:[/b] Displays the active guiding/illuminating unit ID, platform name, and datalink tier on the missile status panel.
 [/list]
 
 [hr][/hr]
-[h2]Compatibility[/h2]
+[h2]Seamless Vanilla & ExtendedGuidance Bridge[/h2]
 [list]
-[*][b]Zero INI Overrides:[/b] Modifies no unit, sensor, or ammunition INI files — compatible out of the box with ship/aircraft packs, custom scenarios, and overhaul mods.
-[*][b]ExtendedGuidance Support:[/b] Includes a built-in runtime bridge for [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3784474738]ExtendedGuidance[/url] ([i]euromod.extended-guidance[/i]), preserving mid-course [i]DatalinkCarrier[/i] behavior and time-shared delayed terminal CW/IWI illumination across networked consorts. Works seamlessly with or without ExtendedGuidance installed.
+[*][b]Dual-Engine Support:[/b] Works out of the box in [b]Vanilla Sea Power[/b] AND with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3784474738][b]ExtendedGuidance[/b][/url] via a built-in 15-hook runtime bridge (zero hard dependency).
+[*][b]Out-of-the-Box Mod Support (Zero INI Overrides):[/b] Pre-configured for [b]Vanilla[/b], [b]Pacific 2027 - Dynamic Campaign[/b], [b]Euromod[/b] ([i]Main Pack, Modern US Navy, British, French/CDG, German F124/F125/F126/F127, Italian PPX/PPA, Dutch, Spanish, Scandinavian/NASAMS, Australian/RAN, JMSDF, ROKN/FFX Batch IV, Indian, Chilean, Canadian, Taiwan[/i]), [b]Republic of China Armed Forces (ROCAF) & Modern ROCN[/b] ([i]E-2K, F-16V, F-CK-1, Mirage 2000-5, Tuo Chiang, Yu Shan, Kee Lung, TK-3 Sky Bow III[/i]), [b]PLAN Pack, PLAAF Aircraft Pack & Chinese Ground Pack[/b] ([i]J-20A, J-35, J-36, J-50, J-16, J-15, J-10C, KJ-500/600/3000, Y-9DZ/JZ/LG, Shandong, Liaoning, HQ-9B/9C/16/19/22A[/i]), [b]Russian Navy 21 & S-400 SAM[/b] ([i]Kuznetsov, Buyan-M, A-50, MiG-29K/M/SMT, MiG-31/R-77ME, Su-27/30SM2/33/35, Su-57, Tu-160, Buk-M2/M3, S-300PMU2/S-400[/i]), [b]US Naval Aviation & Strategic Strike[/b] ([i]Ford CVN, F-35B/C Blk 4, F-22, F-15E/EX/K, F-16C, AV-8B+, E-2D/C 2000, P-8A, MH-60R, B-1B, B-2A, B-52H, MQ-9, RQ-170, Modern AEW&C[/i]), [b]JASDF F-2A/EC-2, French/Allied Mirage 2000-5/9, Eurofighter, Rafale, Gripen, GlobalEye[/b], and [b]SAM Pack / Dingtools Weapons[/b].
 [/list]
+
+[hr][/hr]
+[h2]In-Game Diagnostic Overlay (Alt + F10 / Ctrl + F10)[/h2]
+Press [b]Alt + F10[/b] or [b]Ctrl + F10[/b] (or click [b]CEC[/b] on the F10 toolbar) to inspect live unit [b]CEC Tier, Datalinks, Gateway & EMCON state[/b], [b]Consort Range vs. 4/3-Earth Horizon Reach[/b], [b]Launch-on-Remote gating[/b], [b]Weapon State / Firing Arcs[/b], and [b]Autonomous AI (Weapons Free)[/b] diagnostics.
 
 [hr][/hr]
 [h2]Installation Requirements[/h2]
 [olist]
-[*]Install [b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3380210757]Anchor Chain[/url][/b] (and the Anchor Chain Preloader / BepInEx setup per Anchor Chain's instructions).
-[*]Subscribe to [b]Cooperative Engagement Capability (CEC)[/b] on the Steam Workshop.
-[*]Open Sea Power's [b]Mod Manager[/b], enable [b]Cooperative Engagement Capability (CEC)[/b] [b]below Anchor Chain[/b], click Apply, and [b]fully restart the game[/b] (code mods load on game startup).
+[*]Install [b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835527459]Keel[/url][/b] (following Keel's installation / BepInEx setup instructions).
+[*]Subscribe and enable [b]Cooperative Engagement Capability (CEC)[/b] [b]below Keel[/b] in Sea Power's Mod Manager, click Apply, and [b]restart the game[/b].
 [/olist]

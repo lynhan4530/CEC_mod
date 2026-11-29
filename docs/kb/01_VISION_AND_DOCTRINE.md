@@ -2,7 +2,7 @@
 
 ## 1. Why v0.4+ Replaced the v0.3 Blanket Rule
 - In `CecMod` v0.3.0 and earlier, CEC membership was inferred broadly from `HasDataLink = True` in `sensors.ini` and prefix/dictionary sensor matching. Because vanilla *Sea Power* sets `HasDataLink = True` on most search radars, Cold War ships (*Knox*, *Oliver Hazard Perry*, *Spruance*, *Udaloy*) and legacy missiles (`RIM-66A` SM-1, `RIM-7E` Sea Sparrow, `SA-N-4`) could blind-fire Over-The-Horizon (OTH) and hand off mid-flight.
-- Beginning in `v0.4.0` (`CecMod` v0.4.1 current), all capability checks run through a **4-Tier qualification engine** and a **10x10 pairwise datalink compatibility matrix** backed by verified CSV datasets (`data/cec_tables/`).
+- Beginning in `v0.4.0` (`CecMod` v0.9.4 current), all capability checks run through a **4-Tier qualification engine** and a **10x10 pairwise datalink compatibility matrix** backed by verified CSV datasets (`data/cec_tables/`).
 - **Strict Tier 3 Default Fallback**: Any unindexed platform, radar, or missile safely resolves to `DefaultTier3` (`PlatformProfile.DefaultTier3`, `RadarProfile.DefaultTier3`, `MissileProfile.DefaultTier3`) — meaning local FCR guidance only, never accidental modern CEC.
 
 ## 2. The 4-Tier Capability Model (`CecTier`)
@@ -31,7 +31,7 @@
 
 Plus 2 non-matrix special flags handled in `CecDataTables.QueryDatalinkMatrix`:
 - `RuNavalTactical` — RuNaval Tactical / C4I (evaluates to `Tier3_TrackRelay` when paired with `RuNavalTactical`, `RuFortTvm`, or `Tks2Apd518`; otherwise `Incompatible`).
-- `SatcomUplink` — Dedicated SATCOM uplink (passive GPS weapon helpers such as `eu_GPS_Receiver` / `GPS_Receiver` are excluded); evaluates to `InteractionTier.SatcomGlobal`.
+- `SatcomUplink` — Dedicated SATCOM uplink (passive GPS weapon helpers such as `eu_GPS_Receiver` / `GPS_Receiver` / `ROC_F16V_GPSLink` / `CMRC_Radio` are excluded); evaluates to `InteractionTier.SatcomGlobal`.
 
 ### Resolution Rules (`CecCapability.ResolveBestDatalinkPair`)
 Platforms often carry multiple datalinks (stored as a bitmask). For any `(shooter, consort)` pair, `ResolveBestDatalinkPair` evaluates every `(s1, s2)` standard combination and chooses the highest `InteractionTier` rank:

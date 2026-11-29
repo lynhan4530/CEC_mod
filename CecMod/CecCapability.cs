@@ -117,8 +117,8 @@ namespace CecMod
         }
 
         /// <summary>
-        /// True when <paramref name="s"/> is a non-radar GPS receiver or air-to-ground guidance pod
-        /// (e.g. <c>GPS_Receiver</c>, <c>GPS_Link</c>, <c>GuidancePodNoAlignment</c>) that stays ON
+        /// True when <paramref name="s"/> is a non-radar GPS receiver, weapon command radio helper, or air-to-ground guidance pod
+        /// (e.g. <c>GPS_Receiver</c>, <c>GPS_Link</c>, <c>ROC_F16V_GPSLink</c>, <c>CMRC_Radio</c>, <c>GuidancePodNoAlignment</c>) that stays ON
         /// during EMCON and must never fake organic air-radar sight or act as a remote air-to-air guider.
         /// </summary>
         public static bool IsNonAirSearchHelperSensor(SensorSystem s)
@@ -127,6 +127,8 @@ namespace CecMod
             string name = s._systemName;
             return name.IndexOf("GPS_Receiver", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("GPS_Link", StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("GPSLink", StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("CMRC_Radio", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("GuidancePod", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 

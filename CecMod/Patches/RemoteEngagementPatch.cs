@@ -112,6 +112,21 @@ namespace CecMod.Patches
     [HarmonyPatch]
     internal static class RemoteEngagementPatch
     {
+        [ThreadStatic]
+        internal static AmmunitionParameters ActiveSensorRangeAmmo;
+
+        internal static bool SupportsCooperativeGuidance(AmmunitionParameters ap)
+        {
+            if (ap == null)
+                return false;
+
+            if (CecCapability.IsSarhMissile(ap))
+                return true;
+
+            return ap._midCourseCorrection != null
+                   && ap._midCourseCorrection.AllowsLauncherGuidance;
+        }
+
         /// <summary>
         /// Filters <see cref="SensorSystem.CanGuideAmmo"/> through <see cref="CecCapability.CanSensorGuideAmmo"/>,
         /// and scopes <c>ExtendedGuidance.Runtime.Illuminator</c> searches to compatible non-EMCON illuminators.
@@ -216,9 +231,13 @@ namespace CecMod.Patches
                 if (__result >= distToTarget)
                     return;
 
-                if (CecCapability.CanPerformLaunchOnRemote(__instance, null, targetObject))
+                AmmunitionParameters activeAp = ActiveSensorRangeAmmo;
+                if (activeAp != null && !SupportsCooperativeGuidance(activeAp))
+                    return;
+
+                if (CecCapability.CanPerformLaunchOnRemote(__instance, activeAp, targetObject))
                 {
-                    __result = distToTarget + 50f;
+                    __result = float.MaxValue;
                 }
             }
             catch (Exception ex)
@@ -313,7 +332,9 @@ namespace CecMod.Patches
                         && CecCapability.CanPerformLaunchOnRemote(__instance, ap, targetObject))
                     {
                         float maxAllowed = maxRangeOverride > 0f ? maxRangeOverride : ap._launchRangesInUnity.y;
-                        __result.Range = Mathf.Min(maxAllowed, distToTarget + 50f);
+                        __result.Range = maxAllowed > 0f
+                            ? Mathf.Max(__result.Range, maxAllowed)
+                            : float.MaxValue;
                         __result.Issue = null;
                     }
                 }
@@ -338,6 +359,29 @@ namespace CecMod.Patches
 
                 CecCapability.EnsureConsortRadarsFresh(ws, ap);
             }
+        }
+
+        /// <summary>
+        /// Captures the active <see cref="Ammunition"/> around <see cref="ObjectBase.GetSensorRange"/>
+        /// so nested <c>GetLocalAirTargetVisibilityRange</c> and <c>AnySensorSeesAirTargetAt</c> calls
+        /// evaluate the specific weapon rather than leaking cooperative visibility onto pure-IR munitions.
+        /// </summary>
+        [HarmonyPatch(typeof(ObjectBase), nameof(ObjectBase.GetSensorRange))]
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.First)]
+        private static void GetSensorRange_Prefix(Ammunition ammo, out AmmunitionParameters __state)
+        {
+            __state = ActiveSensorRangeAmmo;
+            ActiveSensorRangeAmmo = ammo?._ap;
+        }
+
+        [HarmonyPatch(typeof(ObjectBase), nameof(ObjectBase.GetSensorRange))]
+        [HarmonyFinalizer]
+        [HarmonyPriority(Priority.Last)]
+        private static Exception GetSensorRange_Finalizer(AmmunitionParameters __state, Exception __exception)
+        {
+            ActiveSensorRangeAmmo = __state;
+            return __exception;
         }
 
         /// <summary>
@@ -366,10 +410,7 @@ namespace CecMod.Patches
                 }
 
                 AmmunitionParameters ap = ammo._ap;
-                bool isSarh = CecCapability.IsSarhMissile(ap);
-                bool hasMidCourseDatalink = ap._midCourseCorrection != null
-                                            && ap._midCourseCorrection.AllowsLauncherGuidance;
-                if (!isSarh && !hasMidCourseDatalink)
+                if (!SupportsCooperativeGuidance(ap))
                     return;
 
                 RefreshAndSyncConsortRadars(__instance, ap);
@@ -387,7 +428,9 @@ namespace CecMod.Patches
 
                 if (CecCapability.CanPerformLaunchOnRemote(__instance, ap, targetObject))
                 {
-                    float cooperativeRange = Mathf.Min(ap._launchRangesInUnity.y, distToTarget + 50f);
+                    float cooperativeRange = ap._launchRangesInUnity.y > 0f
+                        ? ap._launchRangesInUnity.y
+                        : float.MaxValue;
                     if (__result.SensorData.Distance < cooperativeRange)
                         __result.SensorData.Distance = cooperativeRange;
                     if (__result.UnscreenedSensorDistance < cooperativeRange)
@@ -473,7 +516,11 @@ namespace CecMod.Patches
                     return;
                 }
 
-                if (CecCapability.CanPerformLaunchOnRemote(__instance, null, targetObject))
+                AmmunitionParameters activeAp = ActiveSensorRangeAmmo;
+                if (activeAp != null && !SupportsCooperativeGuidance(activeAp))
+                    return;
+
+                if (CecCapability.CanPerformLaunchOnRemote(__instance, activeAp, targetObject))
                 {
                     __result = true;
                 }
@@ -544,10 +591,7 @@ namespace CecMod.Patches
                 }
 
                 AmmunitionParameters ap = ammo._ap;
-                bool isSarh = CecCapability.IsSarhMissile(ap);
-                bool hasMidCourseDatalink = ap._midCourseCorrection != null
-                                            && ap._midCourseCorrection.AllowsLauncherGuidance;
-                if (!isSarh && !hasMidCourseDatalink)
+                if (!SupportsCooperativeGuidance(ap))
                     return;
 
                 float distToTarget = CecCapability.HorizontalDistance(
@@ -557,7 +601,9 @@ namespace CecMod.Patches
                 if (__result < distToTarget
                     && CecCapability.CanPerformLaunchOnRemote(__instance._baseObject, ap, targetObject))
                 {
-                    __result = Mathf.Min(ap._launchRangesInUnity.y, distToTarget + 50f);
+                    __result = ap._launchRangesInUnity.y > 0f
+                        ? Mathf.Max(__result, ap._launchRangesInUnity.y)
+                        : float.MaxValue;
                     issue = null;
                 }
             }
