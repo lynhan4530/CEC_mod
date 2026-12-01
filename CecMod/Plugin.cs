@@ -11,7 +11,7 @@ namespace CecMod
     {
         public const string PluginGuid = "com.cecmod.seapower";
         public const string PluginName = "Sea Power CEC";
-        public const string PluginVersion = "0.9.4";
+        public const string PluginVersion = "0.9.5";
 
         /// <summary>Shared logger for the patches.</summary>
         internal static ManualLogSource Log;

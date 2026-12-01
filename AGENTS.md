@@ -3,7 +3,7 @@
 > **Auto-Loaded Workspace Entry Point**: Read this file first in every session. Follow the routing table below to read only the specific `docs/kb/` document needed for the current task.
 
 ## 1. Project Identity & Core Vision ("Why We Made This Mod")
-- **Mod**: `Sea Power CEC` (`CecMod.dll`, GUID `com.cecmod.seapower`, version `0.9.4`)
+- **Mod**: `Sea Power CEC` (`CecMod.dll`, GUID `com.cecmod.seapower`, version `0.9.5`)
 - **Target Game**: *Sea Power: Naval Combat in the Missile Age* (`Seapower-Scripts.dll`, Unity 2022.3 Mono, .NET Standard 2.1, BepInEx 5.4.21, Harmony 2.2, Anchor Chain Workshop ID `3380210757`)
 - **Why This Mod Exists**:
   - The *Sea Power* Steam Workshop has many modern mods (such as *Pacific 2027 - Dynamic Campaign*, *Euromod*, and modern ship/aircraft/weapon packs) featuring platforms, radars, and weapons that can perform **Cooperative Engagement Capability (CEC)** in the real world.

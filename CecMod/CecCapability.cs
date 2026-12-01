@@ -1156,19 +1156,39 @@ namespace CecMod
         {
             if (r == null || r.IsDestroyed || r.Inoperable.Value || r._radar?._rp == null)
                 return false;
-            if (IsAwacsRadar(r) || IsSyntheticDatalinkSensor(r))
+            if (IsAwacsRadar(r) || IsSyntheticDatalinkSensor(r) || IsNonAirSearchHelperSensor(r))
                 return false;
 
             SarhIllumFamily rFam = GetSarhFamily(r);
-            if (r._type != SensorSystemRadar.RadarType.Targeting && rFam == SarhIllumFamily.None)
+            bool isOwnLauncher = launcher != null && r._baseObject == launcher;
+            bool isOwnAircraftFcr = isOwnLauncher
+                && (r._baseObject is Aircraft || r._baseObject is Helicopter)
+                && r._type == SensorSystemRadar.RadarType.DirectedSearch
+                && r._mode == SensorSystemRadar.Mode.Illuminate;
+
+            if (r._type != SensorSystemRadar.RadarType.Targeting
+                && rFam == SarhIllumFamily.None
+                && !isOwnAircraftFcr)
+            {
                 return false;
+            }
 
             SarhIllumFamily reqFam = ap != null ? GetMissileProfile(ap).RequiredSarhFamily : SarhIllumFamily.None;
             if (reqFam == SarhIllumFamily.None && launcher != null)
                 reqFam = GetRequiredSarhFamily(launcher);
 
-            if (reqFam != SarhIllumFamily.None && rFam != reqFam)
-                return false;
+            if (reqFam != SarhIllumFamily.None)
+            {
+                if (rFam != SarhIllumFamily.None)
+                {
+                    if (rFam != reqFam)
+                        return false;
+                }
+                else if (!isOwnLauncher)
+                {
+                    return false;
+                }
+            }
 
             return true;
         }

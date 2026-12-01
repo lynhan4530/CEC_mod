@@ -2,6 +2,14 @@
 
 All notable changes to **Sea Power CEC (`CecMod`)** are documented in this file.
 
+## [0.9.5] - 2026-12-02
+
+### Fixed
+- **Fixed Fighter SARH Missiles (`AIM-7M`, `AIM-7P`, etc.) & Unmapped Native Ship Illuminators Getting Stuck in `ILLUM WAIT` under `ExtendedGuidance`**:
+  - `CecCapability.CanRadarIlluminateSarh` previously rejected any radar whose `_type != RadarType.Targeting` and `SarhIllumFamily == None`, and rejected own-launcher radars with `SarhIllumFamily == None` whenever the missile had a `RequiredSarhFamily`. Under `ExtendedGuidance.Runtime.Illuminator` (`EgBridge.ActiveEgIlluminatorMissile`), this blocked fighter nose fire-control radars (`RadarType.DirectedSearch` + `Mode.Illuminate`, such as `AN/APG-63`, `AN/APG-70`, `AN/APG-73`, `AN/AWG-9`, `N001`) as well as own-ship native `Targeting` dishes not listed in `05_Radars.csv` (`FCS-2_FCR`, `eu_wm22`, `eu_RTN-30X`, `DD115_FCS3A_Illuminator`).
+  - Updated `CecCapability.CanRadarIlluminateSarh` in `CecMod/CecCapability.cs` to also reject `IsNonAirSearchHelperSensor`, allow own-platform `Aircraft`/`Helicopter` `DirectedSearch` + `Mode.Illuminate` FCRs, and allow own-platform native illuminators when `SarhIllumFamily == None` (provided there is no conflicting family), while keeping naval S-band `DirectedSearch` MFRs (`SPY-1D(V)`, `SPY-6`), AWACS, synthetic datalinks, and remote unmapped radars strictly rejected.
+  - Added `UsNatoXBandCw` to `eu_SPY-3` and `SPY-3` in `data/cec_tables/05_Radars.csv` and regenerated `CecMod/CecDataTables.g.cs` and `docs/index.html`.
+
 ## [0.9.4] - 2026-11-29
 
 ### Added
