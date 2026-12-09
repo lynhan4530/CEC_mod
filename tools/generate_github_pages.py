@@ -137,7 +137,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sea Power CEC (v0.9.5) — Interactive Datalink Matrix & Unit Database</title>
+  <title>Sea Power CEC (v0.9.6) — Interactive Datalink Matrix & Unit Database</title>
   <style>
     :root {
       --bg-main: #070d17;
@@ -368,24 +368,24 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
   <header>
-    <h1>Cooperative Engagement Capability (CEC) — v0.9.5</h1>
+    <h1>Cooperative Engagement Capability (CEC) — v0.9.6</h1>
     <p>Interactive Datalink Compatibility Matrix & Verified Platform / Radar / Missile Capability Database for <em>Sea Power: Naval Combat in the Missile Age</em></p>
     <div class="stats-bar">
       <div class="stat-pill"><strong>10×10</strong> Pairwise Datalink Matrix</div>
-      <div class="stat-pill"><strong>455</strong> Ships &amp; SAMs</div>
-      <div class="stat-pill"><strong>225</strong> Aircraft</div>
-      <div class="stat-pill"><strong>438</strong> Radars</div>
-      <div class="stat-pill"><strong>283</strong> Missiles</div>
+      <div class="stat-pill"><strong>__COUNT_SHIPS__</strong> Ships &amp; SAMs</div>
+      <div class="stat-pill"><strong>__COUNT_AIRCRAFT__</strong> Aircraft</div>
+      <div class="stat-pill"><strong>__COUNT_RADARS__</strong> Radars</div>
+      <div class="stat-pill"><strong>__COUNT_MISSILES__</strong> Missiles</div>
     </div>
   </header>
 
   <div class="container">
     <div class="nav-tabs">
       <button class="tab-btn active" onclick="switchTab('matrix')">10×10 Datalink Matrix & Tiers</button>
-      <button class="tab-btn" onclick="switchTab('ships')">Ships (344)</button>
-      <button class="tab-btn" onclick="switchTab('aircraft')">Aircraft (134)</button>
-      <button class="tab-btn" onclick="switchTab('radars')">Radars (294)</button>
-      <button class="tab-btn" onclick="switchTab('missiles')">Missiles (232)</button>
+      <button class="tab-btn" onclick="switchTab('ships')">Ships (__COUNT_SHIPS__)</button>
+      <button class="tab-btn" onclick="switchTab('aircraft')">Aircraft (__COUNT_AIRCRAFT__)</button>
+      <button class="tab-btn" onclick="switchTab('radars')">Radars (__COUNT_RADARS__)</button>
+      <button class="tab-btn" onclick="switchTab('missiles')">Missiles (__COUNT_MISSILES__)</button>
       <button class="tab-btn" onclick="switchTab('glossary')">Glossary</button>
     </div>
 
@@ -661,6 +661,10 @@ def main():
     data = build_data()
     payload = json.dumps(data, ensure_ascii=False)
     html = HTML_TEMPLATE.replace("__JSON_PAYLOAD__", payload)
+    html = html.replace("__COUNT_SHIPS__", str(len(data["ships"])))
+    html = html.replace("__COUNT_AIRCRAFT__", str(len(data["aircraft"])))
+    html = html.replace("__COUNT_RADARS__", str(len(data["radars"])))
+    html = html.replace("__COUNT_MISSILES__", str(len(data["missiles"])))
 
     out_docs = REPO_ROOT / "docs" / "index.html"
     out_docs.write_text(html, encoding="utf-8")

@@ -45,6 +45,14 @@ namespace CecMod
         private static readonly ConditionalWeakTable<WeaponSystem, HashSet<string>> _injectedExternalNames =
             new ConditionalWeakTable<WeaponSystem, HashSet<string>>();
 
+        private sealed class ConsortRefreshState
+        {
+            public double NextRefreshTime;
+        }
+
+        private static readonly ConditionalWeakTable<WeaponSystem, ConsortRefreshState> _consortRefreshStates =
+            new ConditionalWeakTable<WeaponSystem, ConsortRefreshState>();
+
         // =========================================================================================
         // 1. PROFILE RESOLVERS & LOOKUPS ($O(1)$ from CecDataTables)
         // =========================================================================================
@@ -1149,10 +1157,78 @@ namespace CecMod
         }
 
         /// <summary>
+        /// True when <paramref name="sensor"/> is a vanilla external battery FCR bound (or eligible to be bound)
+        /// to land unit <paramref name="ws"/> via its native <c>_externalGuidingSystems</c> list rather than
+        /// injected by CecMod.
+        /// </summary>
+        public static bool IsNativeExternalBatteryFcr(WeaponSystem ws, SensorSystem sensor)
+        {
+            if (ws == null || sensor == null || ws._baseObject == null || sensor._baseObject == null)
+                return false;
+
+            ObjectBase launcher = ws._baseObject;
+            ObjectBase sensorHost = sensor._baseObject;
+            if (sensorHost == launcher || launcher is Vessel || launcher is Aircraft)
+                return false;
+
+            if (ws._vwp == null || ws._vwp._externalGuidingSystems == null || ws._vwp._externalGuidingSystems.Count == 0)
+                return false;
+
+            if (_injectedSensors.TryGetValue(ws, out var injected) && injected != null && injected.Contains(sensor))
+                return false;
+
+            string sysName = sensor._systemName;
+            if (string.IsNullOrEmpty(sysName) || !ws._vwp._externalGuidingSystems.Contains(sysName))
+                return false;
+
+            if (_injectedExternalNames.TryGetValue(ws, out var injectedExt) && injectedExt != null && injectedExt.Contains(sysName))
+                return false;
+
+            if (ws._vwp._associatedSensors != null && ws._vwp._associatedSensors.Contains(sensor))
+                return true;
+
+            if (launcher._taskforce != null && sensorHost._taskforce == launcher._taskforce
+                && !launcher.IsDestroyed && !sensorHost.IsDestroyed)
+            {
+                float radius = ws._vwp._externalSensorSearchRadius;
+                if (radius > 0f && (sensorHost.transform.position - launcher.transform.position).sqrMagnitude <= radius * radius)
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Overload for callers that only hold the launch <see cref="ObjectBase"/> (and optional <see cref="WeaponSystem"/>).
+        /// </summary>
+        public static bool IsNativeExternalBatteryFcr(ObjectBase launcher, SensorSystem sensor, WeaponSystem ws = null)
+        {
+            if (ws != null)
+                return IsNativeExternalBatteryFcr(ws, sensor);
+
+            if (launcher == null || sensor == null || sensor._baseObject == null || sensor._baseObject == launcher)
+                return false;
+            if (launcher is Vessel || launcher is Aircraft)
+                return false;
+
+            var weapons = launcher._obp?._weaponSystems;
+            if (weapons == null)
+                return false;
+
+            for (int i = 0; i < weapons.Count; i++)
+            {
+                if (IsNativeExternalBatteryFcr(weapons[i], sensor))
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// True when <paramref name="r"/> is a physical SARH targeting/CW illuminator (not AWACS or synthetic datalink)
         /// compatible with <paramref name="ap"/>'s required SARH illumination family.
         /// </summary>
-        public static bool CanRadarIlluminateSarh(SensorSystemRadar r, AmmunitionParameters ap, ObjectBase launcher = null)
+        public static bool CanRadarIlluminateSarh(SensorSystemRadar r, AmmunitionParameters ap, ObjectBase launcher = null, WeaponSystem ws = null)
         {
             if (r == null || r.IsDestroyed || r.Inoperable.Value || r._radar?._rp == null)
                 return false;
@@ -1161,6 +1237,7 @@ namespace CecMod
 
             SarhIllumFamily rFam = GetSarhFamily(r);
             bool isOwnLauncher = launcher != null && r._baseObject == launcher;
+            bool isLocalOrNativeBattery = isOwnLauncher || IsNativeExternalBatteryFcr(launcher, r, ws);
             bool isOwnAircraftFcr = isOwnLauncher
                 && (r._baseObject is Aircraft || r._baseObject is Helicopter)
                 && r._type == SensorSystemRadar.RadarType.DirectedSearch
@@ -1184,7 +1261,7 @@ namespace CecMod
                     if (rFam != reqFam)
                         return false;
                 }
-                else if (!isOwnLauncher)
+                else if (!isLocalOrNativeBattery)
                 {
                     return false;
                 }
@@ -1451,11 +1528,7 @@ namespace CecMod
                     {
                         associated.RemoveAt(i);
                         injected.Remove(s);
-                        if (externalGuidingSystems != null && !string.IsNullOrEmpty(s?._systemName))
-                        {
-                            externalGuidingSystems.Remove(s._systemName);
-                            injectedExt.Remove(s._systemName);
-                        }
+                        RemoveInjectedExternalNameIfUnused(ws, injected, injectedExt, s?._systemName);
                     }
                 }
             }
@@ -1604,15 +1677,11 @@ namespace CecMod
                         assocList.RemoveAt(i);
                         injected.Remove(s);
                         removedAny = true;
-                        if (ws._vwp._externalGuidingSystems != null && !string.IsNullOrEmpty(s?._systemName))
-                        {
-                            ws._vwp._externalGuidingSystems.Remove(s._systemName);
-                            injectedExt?.Remove(s._systemName);
-                        }
+                        RemoveInjectedExternalNameIfUnused(ws, injected, injectedExt, s?._systemName);
                     }
                 }
-                if (removedAny)
-                    ws._lastSearchForSensorTime = 0.0;
+                if (removedAny && _consortRefreshStates.TryGetValue(ws, out var refreshState))
+                    refreshState.NextRefreshTime = 0.0;
                 return;
             }
 
@@ -1635,11 +1704,7 @@ namespace CecMod
                         {
                             associated.RemoveAt(i);
                             injected.Remove(s);
-                            if (ws._vwp._externalGuidingSystems != null && !string.IsNullOrEmpty(r._systemName))
-                            {
-                                ws._vwp._externalGuidingSystems.Remove(r._systemName);
-                                injectedExt?.Remove(r._systemName);
-                            }
+                            RemoveInjectedExternalNameIfUnused(ws, injected, injectedExt, r._systemName);
                         }
                     }
                 }
@@ -1763,6 +1828,112 @@ namespace CecMod
             return ws._ammunitionOnWeapon?._ap;
         }
 
+        private static void RemoveInjectedExternalNameIfUnused(
+            WeaponSystem ws,
+            HashSet<SensorSystem> injected,
+            HashSet<string> injectedExt,
+            string systemName)
+        {
+            if (ws?._vwp?._externalGuidingSystems == null
+                || injectedExt == null
+                || string.IsNullOrEmpty(systemName)
+                || !injectedExt.Contains(systemName))
+            {
+                return;
+            }
+
+            if (injected != null)
+            {
+                foreach (var remaining in injected)
+                {
+                    if (remaining != null
+                        && string.Equals(remaining._systemName, systemName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return;
+                    }
+                }
+            }
+
+            injectedExt.Remove(systemName);
+            ws._vwp._externalGuidingSystems.Remove(systemName);
+        }
+
+        private static bool HasActiveNativeAssociatedRadar(WeaponSystem ws)
+        {
+            var sensors = ws?._vwp?._associatedSensors;
+            if (sensors == null) return false;
+            _injectedSensors.TryGetValue(ws, out var injected);
+            for (int i = 0; i < sensors.Count; i++)
+            {
+                var s = sensors[i];
+                if (s != null
+                    && !s.IsDestroyed
+                    && !s.Inoperable.Value
+                    && (injected == null || !injected.Contains(s)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Ensures a land SAM launcher with native <c>ExternalGuidingSystems</c> binds its own battery FCR
+        /// before CecMod injects any remote Tier 1 consort radars (which would otherwise cause vanilla
+        /// <c>CheckExternalRadarGuidance</c> to see an active sensor and skip <c>SearchForExternalGuidance</c>).
+        /// </summary>
+        private static void EnsureNativeLandBatteryRadarsBound(WeaponSystem ws)
+        {
+            if (ws?._baseObject == null || ws._vwp == null) return;
+            ObjectBase launcher = ws._baseObject;
+            if (launcher is Vessel || launcher is Aircraft) return;
+
+            var extNames = ws._vwp._externalGuidingSystems;
+            var associated = ws._vwp._associatedSensors;
+            if (extNames == null || extNames.Count == 0 || associated == null) return;
+            if (launcher._taskforce?.TaskforceObjects == null) return;
+            if (HasActiveNativeAssociatedRadar(ws)) return;
+
+            if (!_injectedExternalNames.TryGetValue(ws, out var injectedExt) || injectedExt == null || injectedExt.Count == 0)
+            {
+                ws.SearchForExternalGuidance();
+                return;
+            }
+
+            float radiusSq = ws._vwp._externalSensorSearchRadius * ws._vwp._externalSensorSearchRadius;
+            if (radiusSq <= 0f) return;
+
+            bool addedAny = false;
+            var tfObjects = launcher._taskforce.TaskforceObjects;
+            for (int i = 0; i < tfObjects.Count; i++)
+            {
+                ObjectBase obj = tfObjects[i];
+                if (obj == null || obj.IsDestroyed || !obj.isUnit())
+                    continue;
+                if ((obj.transform.position - launcher.transform.position).sqrMagnitude > radiusSq)
+                    continue;
+
+                var systems = obj._obp?._sensorSystems;
+                if (systems == null) continue;
+                for (int j = 0; j < systems.Count; j++)
+                {
+                    SensorSystem s = systems[j];
+                    if (s == null || string.IsNullOrEmpty(s._systemName)) continue;
+                    if (!extNames.Contains(s._systemName) || injectedExt.Contains(s._systemName)) continue;
+                    if (!associated.Contains(s))
+                    {
+                        associated.Add(s);
+                        addedAny = true;
+                    }
+                }
+            }
+
+            if (addedAny)
+            {
+                ws.SortAssociatedSensors();
+            }
+        }
+
         public static bool HasActiveRemoteAssociatedRadar(WeaponSystem ws)
         {
             if (ws?._vwp?._associatedSensors == null || ws._baseObject == null) return false;
@@ -1775,7 +1946,8 @@ namespace CecMod
                     && !r._baseObject.IsDestroyed
                     && !r.IsDestroyed
                     && !r.Inoperable.Value
-                    && r.IsOn.Value)
+                    && r.IsOn.Value
+                    && !IsNativeExternalBatteryFcr(ws, r))
                 {
                     return true;
                 }
@@ -1789,11 +1961,13 @@ namespace CecMod
             if (GetPlatformProfile(ws._baseObject).CecTier == CecTier.Tier1)
             {
                 double now = GameTime.missionElapsedTime;
+                var refreshState = _consortRefreshStates.GetOrCreateValue(ws);
                 bool missingRemote = !HasActiveRemoteAssociatedRadar(ws);
-                if (now >= ws._lastSearchForSensorTime || (missingRemote && now >= ws._lastSearchForSensorTime - 4.75))
+                if (now >= refreshState.NextRefreshTime || (missingRemote && now >= refreshState.NextRefreshTime - 4.75))
                 {
+                    EnsureNativeLandBatteryRadarsBound(ws);
                     RefreshConsortRadars(ws);
-                    ws._lastSearchForSensorTime = now + (HasActiveRemoteAssociatedRadar(ws) ? 5.0 : 0.25);
+                    refreshState.NextRefreshTime = now + (HasActiveRemoteAssociatedRadar(ws) ? 5.0 : 0.25);
                 }
             }
 
@@ -2293,7 +2467,9 @@ namespace CecMod
             string guiderName = Patches.DatalinkUiPatch.FormatCleanUnitName(guider);
             var guiderProfile = GetPlatformProfile(guider);
 
-            bool isRemote = launcher != null && guider != launcher;
+            bool isNativeBatteryFcr = launcher != null && activeRadar != null
+                && IsNativeExternalBatteryFcr(launcher, activeRadar, m?._weaponSystem);
+            bool isRemote = launcher != null && guider != launcher && !isNativeBatteryFcr;
             bool isAwacs = (guider is Aircraft || guider is Helicopter) && (activeRadar != null && IsAwacsRadar(activeRadar));
             bool isSynth = activeRadar != null && IsSyntheticDatalinkSensor(activeRadar);
             bool isSarh = IsSarhMissile(m?._ap);

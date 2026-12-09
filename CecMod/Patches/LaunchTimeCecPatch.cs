@@ -326,7 +326,11 @@ namespace CecMod.Patches
 
                 ObjectBase self = __instance._baseObject;
                 if (!(self is Vessel) && !(self is Aircraft))
-                    return false;
+                {
+                    // Land SAMs (e.g., MIM-23 Hawk, SA-6, Patriot, NASAMS, SAMP/T) rely on vanilla
+                    // CheckExternalRadarGuidance() -> SearchForExternalGuidance() to bind battery FCRs.
+                    return true;
+                }
 
                 CecCapability.EnsureConsortRadarsFresh(__instance);
             }
@@ -335,8 +339,29 @@ namespace CecMod.Patches
                 CecPlugin.Log.LogError($"[CEC] CheckExternalRadarGuidance_Prefix exception: {ex}");
             }
 
-            // Skip vanilla implementation (which does dangerous _associatedSensors.Clear()).
+            // Skip vanilla implementation for vessels/aircraft (which does _associatedSensors.Clear()).
             return false;
+        }
+
+        [HarmonyPatch(typeof(WeaponSystem), nameof(WeaponSystem.CheckExternalRadarGuidance))]
+        [HarmonyPostfix]
+        private static void CheckExternalRadarGuidance_Postfix(WeaponSystem __instance)
+        {
+            try
+            {
+                if (__instance == null || __instance._vwp == null)
+                    return;
+
+                ObjectBase self = __instance._baseObject;
+                if (!(self is Vessel) && !(self is Aircraft))
+                {
+                    CecCapability.EnsureConsortRadarsFresh(__instance);
+                }
+            }
+            catch (Exception ex)
+            {
+                CecPlugin.Log.LogError($"[CEC] CheckExternalRadarGuidance_Postfix exception: {ex}");
+            }
         }
 
         /// <summary>

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CecMod")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d92e7578d01852fd6d69fea40fe24186c3586455")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dca7b313ac2086d86d875fac9a3f6f44ea43e3bf")]
 [assembly: System.Reflection.AssemblyProductAttribute("CecMod")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CecMod")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

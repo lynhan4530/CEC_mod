@@ -6,10 +6,10 @@ The authoritative real-world capability datasets live in [data/cec_tables/](file
 - `00_Glossary.csv` — Reference definitions
 - `01_Core_CEC_matrix.csv` — Core architecture reference
 - `02_Datalink_Compatibility_Matrix.csv` — 10x10 standard-to-standard interaction matrix
-- `03_Ships.csv` — 456 ships & land SAM/radar batteries
-- `04_Aircraft.csv` — 225 aircraft
-- `05_Radars.csv` — 438 radars
-- `06_Missiles.csv` — 283 missiles
+- `03_Ships.csv` — 512 ships & land SAM/radar batteries
+- `04_Aircraft.csv` — 268 aircraft
+- `05_Radars.csv` — 545 radars
+- `06_Missiles.csv` — 392 missiles
 
 ### Workflow
 1. Edit the CSV files in `data/cec_tables/` (**never** edit [CecDataTables.g.cs](file:///G:/Project/CEC_mod/CecMod/CecDataTables.g.cs) manually).
@@ -48,6 +48,6 @@ The authoritative real-world capability datasets live in [data/cec_tables/](file
 - Inspect `BepInEx/LogOutput.log` for `[CEC]` runtime entries (`Launch-on-Remote`, `Handoff`, `Terminal-Illum Handoff`, `Detected ExtendedGuidance assembly`) as well as snapshots mirrored from clicking `"Log Snapshot to F10 Event Log"`.
 
 ## 4. Roadmap & Active Specs
-- **Current Release (`v0.9.5`)**: 4-Tier CEC qualification engine, 10x10 datalink matrix, Project Mountain Top Forward Pass SARH, Own-Ship Terminal Illumination CEC LOR, stealth MADL/IFDL intra-flight isolation & airborne gateway bridging, 4/3-earth radio-horizon reach & strict SATCOM gating, autonomous `Weapons Free` EMCON protection, 15-hook `ExtendedGuidance` runtime compatibility bridge, contextual hover telemetry, and `CecDebugOverlay` (`Alt+F10` / `Ctrl+F10`), covering 681 platforms, 438 radars, and 283 missiles across all major Steam Workshop packs.
+- **Current Release (`v0.9.6`)**: 4-Tier CEC qualification engine, 10x10 datalink matrix, Project Mountain Top Forward Pass SARH, Own-Ship Terminal Illumination CEC LOR, stealth MADL/IFDL intra-flight isolation & airborne gateway bridging, 4/3-earth radio-horizon reach & strict SATCOM gating, autonomous `Weapons Free` EMCON protection, 15-hook `ExtendedGuidance` runtime compatibility bridge, contextual hover telemetry, and `CecDebugOverlay` (`Alt+F10` / `Ctrl+F10`), covering 780 platforms (512 ships & SAM batteries, 268 aircraft), 545 radars, and 392 missiles across all major Steam Workshop packs.
 - **Planned / Approved Next Module (Not Yet Implemented in `CecMod/`)**:
   - [TASK_DYNAMIC_RCS.md](file:///G:/Project/CEC_mod/TASK_DYNAMIC_RCS.md) — **Dynamic Radar Cross Section (RCS) Engine**: Event-driven external weapon & pylon RCS delta on aircraft, incremental RCS shedding on weapon release, residual pylon floor RCS, 3D yaw/pitch/bank aspect projection, stealth weapon bay door bloom, and FCR aspect correction.

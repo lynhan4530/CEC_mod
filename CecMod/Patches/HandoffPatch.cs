@@ -81,10 +81,12 @@ namespace CecMod.Patches
                                 if (m._weaponSystem != null && m._ap != null)
                                     CecCapability.SyncConsortIlluminatorsToAmmo(m._weaponSystem, m._ap);
 
-                                ObjectBase guiderPlatform = GetActiveGuiderRadar(m)?._baseObject;
+                                SensorSystemRadar guiderRadar = GetActiveGuiderRadar(m);
+                                ObjectBase guiderPlatform = guiderRadar != null ? guiderRadar._baseObject : null;
                                 if (guiderPlatform != null
                                     && !guiderPlatform.IsDestroyed
-                                    && guiderPlatform != m._launchPlatform)
+                                    && guiderPlatform != m._launchPlatform
+                                    && !ShouldSkipLaunchPlatformAlias(m, guiderRadar))
                                 {
                                     _fixedUpdateAliases.Add((m, m._launchPlatform));
                                     m._launchPlatform = guiderPlatform;
@@ -96,10 +98,12 @@ namespace CecMod.Patches
 
                 if (__instance != null && !IsAlreadyAliased(__instance))
                 {
-                    ObjectBase guiderPlatform = GetActiveGuiderRadar(__instance)?._baseObject;
+                    SensorSystemRadar guiderRadar = GetActiveGuiderRadar(__instance);
+                    ObjectBase guiderPlatform = guiderRadar != null ? guiderRadar._baseObject : null;
                     if (guiderPlatform != null
                         && !guiderPlatform.IsDestroyed
-                        && guiderPlatform != __instance._launchPlatform)
+                        && guiderPlatform != __instance._launchPlatform
+                        && !ShouldSkipLaunchPlatformAlias(__instance, guiderRadar))
                     {
                         _fixedUpdateAliases.Add((__instance, __instance._launchPlatform));
                         __instance._launchPlatform = guiderPlatform;
@@ -170,7 +174,10 @@ namespace CecMod.Patches
 
                 SensorSystemRadar guiderRadar = GetActiveGuiderRadar(__instance);
                 ObjectBase guiderPlatform = guiderRadar != null ? guiderRadar._baseObject : null;
-                if (guiderPlatform != null && !guiderPlatform.IsDestroyed && guiderPlatform != __instance._launchPlatform)
+                if (guiderPlatform != null
+                    && !guiderPlatform.IsDestroyed
+                    && guiderPlatform != __instance._launchPlatform
+                    && !ShouldSkipLaunchPlatformAlias(__instance, guiderRadar))
                 {
                     __instance._launchPlatform = guiderPlatform;
                 }
@@ -179,6 +186,15 @@ namespace CecMod.Patches
             {
                 CecPlugin.Log.LogError($"[CEC] OnUpdateEveryFrame_Prefix exception: {ex}");
             }
+        }
+
+        private static bool ShouldSkipLaunchPlatformAlias(Missile m, SensorSystemRadar guiderRadar)
+        {
+            return m != null
+                && m._launchPlatform != null
+                && !m._launchPlatform.IsDestroyed
+                && guiderRadar != null
+                && CecCapability.IsNativeExternalBatteryFcr(m._launchPlatform, guiderRadar, m._weaponSystem);
         }
 
         [HarmonyPatch(typeof(Missile), nameof(Missile.OnUpdateEveryFrame))]

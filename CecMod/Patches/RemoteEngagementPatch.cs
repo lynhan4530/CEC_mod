@@ -147,8 +147,10 @@ namespace CecMod.Patches
                 Missile illumMissile = EgBridge.ActiveEgIlluminatorMissile;
                 ObjectBase trueLauncher = illumMissile._weaponSystem?._baseObject ?? illumMissile._launchPlatform;
                 AmmunitionParameters effectiveAp = illumMissile._ap ?? ap;
+                bool isNativeBatteryFcr = trueLauncher != null
+                    && CecCapability.IsNativeExternalBatteryFcr(trueLauncher, illumRadar, illumMissile._weaponSystem);
 
-                if (!CecCapability.CanRadarIlluminateSarh(illumRadar, effectiveAp, trueLauncher))
+                if (!CecCapability.CanRadarIlluminateSarh(illumRadar, effectiveAp, trueLauncher, illumMissile._weaponSystem))
                 {
                     __result = false;
                     return;
@@ -158,7 +160,7 @@ namespace CecMod.Patches
                 if (illumHost != null)
                 {
                     bool allowOwnTerminalLor = trueLauncher != null
-                        && illumHost == trueLauncher
+                        && (illumHost == trueLauncher || isNativeBatteryFcr)
                         && CecCapability.GetPlatformProfile(trueLauncher).CecTier == CecTier.Tier1
                         && illumMissile.CurrentIntendedTargetObject != null
                         && !CecCapability.HasForwardPassIlluminatorCoverage(trueLauncher, effectiveAp, illumMissile.CurrentIntendedTargetObject);
@@ -173,7 +175,7 @@ namespace CecMod.Patches
                     }
                 }
 
-                if (trueLauncher != null && illumHost != null && illumHost != trueLauncher)
+                if (trueLauncher != null && illumHost != null && illumHost != trueLauncher && !isNativeBatteryFcr)
                 {
                     var interaction = CecCapability.EvaluateInteraction(trueLauncher, illumHost);
                     if (interaction != InteractionTier.Tier1_FullCec
@@ -835,7 +837,8 @@ namespace CecMod.Patches
                         && ssr._baseObject != __instance._baseObject
                         && ssr.IsOn.Value
                         && !ssr.IsDestroyed
-                        && !ssr.Inoperable.Value)
+                        && !ssr.Inoperable.Value
+                        && !CecCapability.IsNativeExternalBatteryFcr(__instance, ssr))
                     {
                         if (CecCapability.IsAwacsRadar(ssr) || CecCapability.IsCecMultifunctionRadar(ssr))
                         {

@@ -45,7 +45,7 @@ SYNTHETIC_KNOWN = {
     "eu_2T_Datalink", "eu_UYK-43", "eu_UYK-44", "eu_UYK-44B",
     "eu_tacticalpcgen1", "eu_tacticalpcgen2", "eu_tacticalpcgen3",
     "eu_JUWL", "eu_aster_datalink",
-    "eu_EMPAR_2", "eu_KRONOS_guidance", "eu_MFRA_guidance", "eu_SAMPSON_guidance", "EMPAR_2",
+    "eu_EMPAR_2", "eu_KRONOS_guidance", "eu_MFRA_guidance", "eu_SAMPSON_guidance", "EMPAR_2", "eu_ELM-2248_guidance",
     "spa_SCOMBA_v1", "DD115_TacticalDatalink", "Mk92_Mod12_MCG", "LJG-318",
     "Link-16_Receiver", "eu_GPS_Receiver", "F16_GPS_Link", "IAF_GPS_Link", "GPS_Link", "WZ-8_Datalink",
     "ROC_F16V_GPSLink", "FFM_Missile_Datalink_Proxy", "CMRC_Radio", "GPS_Receiver", "PLA_LargeUnit_Datalink"
@@ -57,7 +57,8 @@ PURE_CW_KNOWN = {
     "eu_CEROS-200_CWI", "dk_iver_CEROS-200_CWI",
     "eu_stir120", "eu_stir180", "eu_stir240", "Stir", "STIR-180", "STIR-240",
     "Front_Dome", "rfn_mr90", "rfn_3r90m", "LJG-316",
-    "ROC_CY_STIR180", "ROC_GW3_STIR180", "DD115_FCS3A_Illuminator", "CEAMOUNT"
+    "ROC_CY_STIR180", "ROC_GW3_STIR180", "DD115_FCS3A_Illuminator", "CEAMOUNT",
+    "STIR-I", "STIR-K", "eu_RTN-30X", "RTN-30X"
 }
 
 def normalize_key(k: str) -> str:
@@ -192,9 +193,9 @@ def resolve_missile_sarh_family(row: dict, radar_guidance_map: dict) -> str:
         
     eid = row.get("EntityId", "").lower()
     arch = row.get("ArchitectureGroup", "").lower()
-    if any(k in eid for k in ["rim-162", "rim-66", "rim-67", "rim-7", "aspide"]) or "us / nato" in arch:
+    if any(k in eid for k in ["rim-162", "rim-66", "rim-67", "rim-7", "aspide", "mim-23", "skyflash", "slyflash", "seadart"]) or "us / nato" in arch:
         return "UsNatoXBandCw"
-    if "48n6" in eid or "sa-n-6" in eid:
+    if "48n6" in eid or "sa-n-6" in eid or "sa-n-20" in eid:
         return "RuFortTvm"
     if "9m317" in eid or "sa-n-7" in eid or "sa-n-12" in eid:
         return "RuShtilCw"

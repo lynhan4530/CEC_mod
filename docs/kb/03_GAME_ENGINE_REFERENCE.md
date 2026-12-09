@@ -26,8 +26,8 @@ The .NET 8 `ICSharpCode.Decompiler` CLI tool is in [scratch/Decompiler/](file://
    - At launch, `WeaponBase.ActivateNonLaserGuidanceSystem()` scans `_weaponSystem._vwp._associatedSensors` in list order for a compatible `SensorSystemRadar` with free channels (`HasFreeTargetChannels` / `HasFreeWeaponChannels`), binding `_guidingRadarSystem` via `TryToAddTarget` and `TryToAddWeapon`.
    - Because local sensors appear first in `_associatedSensors`, vanilla blindly binds a local radar even if it is horizon-blind or was auto-enabled from EMCON. `LaunchTimeCecPatch.ActivateNonLaserGuidanceSystem_Postfix` detects this and rebinds to the best remote CEC radar.
 2. **External Radar Stub (`WeaponSystem`)**:
-   - Designed only for land-based SAMs (e.g., HAWK, SA-6) within `_externalSensorSearchRadius` (`~27.559f` / `1.0 nmi`).
-   - Vanilla `CheckExternalRadarGuidance()` calls `_associatedSensors.Clear()` and requires `_vwp._externalGuidingSystems.Count > 0`. `LaunchTimeCecPatch` skips vanilla via prefix (`return false`) and runs `CecCapability.RefreshConsortRadars`.
+   - Designed only for land-based SAMs (e.g., HAWK, SA-6, Patriot, NASAMS) within `_externalSensorSearchRadius` (`~27.559f` / `1.0 nmi`).
+   - Vanilla `CheckExternalRadarGuidance()` calls `_associatedSensors.Clear()` and requires `_vwp._externalGuidingSystems.Count > 0`. `LaunchTimeCecPatch` skips vanilla via prefix (`return false`) **only for `Vessel` and `Aircraft`** (running `CecCapability.EnsureConsortRadarsFresh` with its own `_consortRefreshStates` cooldown so it never collides with `ws._lastSearchForSensorTime`), while returning `true` for land units so vanilla `SearchForExternalGuidance()` pairs battery FCRs, followed by a postfix `EnsureConsortRadarsFresh` for Tier 1 land SAMs.
 3. **In-Flight Connection & LOS (`Missile`)**:
    - `Missile.OnUpdateEveryFrame()` / `CheckRadioConnection()` verify `_guidingRadarSystem.IsOn.Value`, compute `RadarCalculator.getRadarHorizon`, and run `Physics.RaycastNonAlloc` from `_guidingRadarSystem._mountObject.transform.position` toward the target.
 4. **UI Telemetry (`ObjectMissileControlViewModel`)**:
