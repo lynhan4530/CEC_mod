@@ -1030,7 +1030,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
 
     function copyStarterTemplate() {
-      navigator.clipboard.writeText(TEMPLATE_INI).then(() => flashToast('template-toast', 'Copied blank template to clipboard!'));
+      copyTextSafe(TEMPLATE_INI, 'template-toast', 'Copied blank template to clipboard!');
     }
 
     function populateCopyFromDatalist(kind) {
@@ -1087,7 +1087,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const lines = [`[${kind}:${id}]`];
       if (copyFrom) lines.push(`CopyFrom = ${copyFrom}`);
       if (display) {
-        const quoted = /[;#"]/.test(display) ? `"${display.replace(/"/g, '\\"')}"` : display;
+        const quoted = /[;#"]/.test(display) ? `"${display.replace(/"/g, '\\\\"')}"` : display;
         lines.push(`DisplayName = ${quoted}`);
       }
       if (tier) lines.push(`CecTier = ${tier}`);
@@ -1147,7 +1147,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
       }
 
-      document.getElementById('builder-output').value = lines.join('\n');
+      document.getElementById('builder-output').value = lines.join('\\n');
       const warnEl = document.getElementById('builder-warnings');
       if (warnings.length > 0) {
         warnEl.innerHTML = '<strong>Doctrinal Guardrail Notice:</strong><br>' + warnings.map(w => '&bull; ' + esc(w)).join('<br>');
@@ -1157,9 +1157,28 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       }
     }
 
+    function copyTextSafe(text, toastId, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => flashToast(toastId, msg)).catch(() => fallbackCopy(text, toastId, msg));
+      } else {
+        fallbackCopy(text, toastId, msg);
+      }
+    }
+
+    function fallbackCopy(text, toastId, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); flashToast(toastId, msg); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
     function copyBuilderSnippet() {
       const txt = document.getElementById('builder-output').value;
-      navigator.clipboard.writeText(txt).then(() => flashToast('builder-toast', 'Snippet copied!'));
+      copyTextSafe(txt, 'builder-toast', 'Snippet copied!');
     }
 
     function renderBundle() {
@@ -1168,8 +1187,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         document.getElementById('bundle-output').value = '';
         return;
       }
-      const header = '; Generated with Sea Power CEC Profile Builder (https://lynhan4530.github.io/CEC_mod/#modders)\n; Save as <YourModRoot>/cec_profiles.ini\n\n';
-      document.getElementById('bundle-output').value = header + assembledSections.join('\n\n') + '\n';
+      const header = '; Generated with Sea Power CEC Profile Builder (https://lynhan4530.github.io/CEC_mod/#modders)\\n; Save as <YourModRoot>/cec_profiles.ini\\n\\n';
+      document.getElementById('bundle-output').value = header + assembledSections.join('\\n\\n') + '\\n';
     }
 
     function appendToBundle() {
@@ -1183,13 +1202,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     function copyBundle() {
       const txt = document.getElementById('bundle-output').value.trim();
       if (!txt) return;
-      navigator.clipboard.writeText(txt).then(() => flashToast('builder-toast', 'Copied cec_profiles.ini!'));
+      copyTextSafe(txt, 'builder-toast', 'Copied cec_profiles.ini!');
     }
 
     function downloadBundle() {
       const txt = document.getElementById('bundle-output').value.trim() || document.getElementById('builder-output').value.trim();
       if (!txt) return;
-      downloadTextFile('cec_profiles.ini', txt + '\n');
+      downloadTextFile('cec_profiles.ini', txt + '\\n');
       flashToast('builder-toast', 'Downloaded cec_profiles.ini!');
     }
 
@@ -1208,10 +1227,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     initModdersTab();
 
     // Support direct deep links like #modders, #ships, #radars, #missiles
-    const initHash = (window.location.hash || '').replace('#', '').toLowerCase();
-    if (['matrix', 'ships', 'aircraft', 'radars', 'missiles', 'glossary', 'modders'].includes(initHash)) {
-      switchTab(initHash);
+    function syncTabFromHash() {
+      const h = (window.location.hash || '').replace('#', '').toLowerCase();
+      if (['matrix', 'ships', 'aircraft', 'radars', 'missiles', 'glossary', 'modders'].includes(h)) {
+        switchTab(h);
+      }
     }
+    syncTabFromHash();
+    window.addEventListener('hashchange', syncTabFromHash);
   </script>
 </body>
 </html>
