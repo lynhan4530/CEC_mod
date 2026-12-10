@@ -2,6 +2,22 @@
 
 All notable changes to **Sea Power CEC (`CecMod`)** are documented in this file.
 
+## [0.9.8] - 2026-12-10
+
+### Added
+- **Kirov II Refits (2016 and 2025) (`3853106462`) & Companion Russian Naval SAM/Sensor Support (+32 entities -> 514 ships & SAMs, 268 aircraft, 557 radars, 410 missiles)**:
+  - **Ships (`data/cec_tables/03_Ships.csv`, +2 -> 514)**:
+    - `wp_rkr_varyag_refit_2016` (*Kirov II-class (2016 refit)*: `Varyag RKR-100`, `Grozny RKR-108`) — **Tier 2** (`RuNaval`, `RuNaval (Fort-TVM / Link)`, `RuFortTvm`), equipped with `Tombstone` (30N6E2 Fort-M) + `wp_sa-n-20c` (48N6DM), Kinzhal, and Kortik.
+    - `wp_rkr_varyag_refit_2025` (*Kirov II-class (2025 refit)*: `Varyag RKR-100`, `Grozny RKR-108`) — **Tier 1** (`RuJoint`, `RuNaval C4I / TKS-2`, `RuFortTvm`), equipped with `k2_Poliment_FCR` (5P20K Poliment), `k2_Grave_Stone` (92N6E Grave Stone), `k2_sa-n-21b` (40N6 ARH), and `wp_sa-n-28c` (9M96DM ARH).
+  - **Radars & Synthetic Proxy Nodes (`data/cec_tables/05_Radars.csv`, +12 -> 557)**:
+    - Custom Kirov II radars: `k2_Poliment_FCR` (Tier 1 MFR), `k2_Grave_Stone` (Tier 1 MFR, `RuFortTvm`), `k2_Mars_Passat` (Tier 2), `k2_MR650` (Tier 2), `k2_Kortik_Director` (Tier 3).
+    - Companion donor radars: `eu_Fregat_M2EM` (Tier 2), `Tombstone` (Tier 3, `RuFortTvm`), `3R95_1` (Tier 3), `rfn_5p10` (Tier 3), plus Red Storm Arsenal synthetic proxy nodes `GLONASS`, `Lesorub-44`, and `Bell_Push` (marked `Synthetic Net Node` and registered in `SYNTHETIC_KNOWN`).
+  - **Missiles (`data/cec_tables/06_Missiles.csv`, +18 -> 410)**:
+    - Custom Kirov II munitions: `k2_sa-n-21b` (Tier 1 ARH 40N6), `k2_rfn_3m54` (Tier 1 ARH Kalibr, 8 waypoints), `k2_rfn_3m14` (Tier 1 Command Kalibr, 8 waypoints).
+    - Companion Georgia Campaign / Euromod / Red Storm Arsenal munitions carried by default or via Stores Editor: `wp_sa-n-20b`, `wp_sa-n-20c`, `wp_sa-21a`, `wp_sa_n_20`, `wp_sa_n_20b` (Tier 2 `TVM`, `RuFortTvm`), `wp_sa-n-28b`, `wp_sa-n-28c`, `wp_sa_n_28a`, `wp_sa_n_28n` (Tier 1 `ARH`), `wp_sa-n-28d` (Tier 3 short-range `IR`), `wp_sa-n-11`, `wp_sa_n_11`, `wp_sa_n_9a` (Tier 3 `Command`), and `wp_ss-n-26a` / `wp_ss-n-26b` (Tier 2 `ARH` Oniks/Oniks-M).
+  - **EMCON / Helper-Sensor Guard (`CecCapability.cs`)**: Added `"GLONASS"` to `IsNonAirSearchHelperSensor()` alongside `GPS_Receiver` / `GPS_Link` so high-altitude `GLONASS` synthetic helper nodes (e.g., `y=3500` in Red Storm Arsenal vessels) can never fake organic air-radar sight or act as remote guiders during EMCON.
+  - Bumped `CecPlugin.PluginVersion` to `"0.9.8"` and regenerated `CecMod/CecDataTables.g.cs` and `docs/index.html`.
+
 ## [0.9.7] - 2026-12-10
 
 ### Added

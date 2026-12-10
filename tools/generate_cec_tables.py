@@ -48,7 +48,8 @@ SYNTHETIC_KNOWN = {
     "eu_EMPAR_2", "eu_KRONOS_guidance", "eu_MFRA_guidance", "eu_SAMPSON_guidance", "EMPAR_2", "eu_ELM-2248_guidance",
     "spa_SCOMBA_v1", "DD115_TacticalDatalink", "Mk92_Mod12_MCG", "LJG-318",
     "Link-16_Receiver", "eu_GPS_Receiver", "F16_GPS_Link", "IAF_GPS_Link", "GPS_Link", "WZ-8_Datalink",
-    "ROC_F16V_GPSLink", "FFM_Missile_Datalink_Proxy", "CMRC_Radio", "GPS_Receiver", "PLA_LargeUnit_Datalink"
+    "ROC_F16V_GPSLink", "FFM_Missile_Datalink_Proxy", "CMRC_Radio", "GPS_Receiver", "PLA_LargeUnit_Datalink",
+    "GLONASS", "Lesorub-44", "Bell_Push"
 }
 
 PURE_CW_KNOWN = {

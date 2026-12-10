@@ -150,6 +150,7 @@ namespace CecMod
             return name.IndexOf("GPS_Receiver", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("GPS_Link", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("GPSLink", StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("GLONASS", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("CMRC_Radio", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("GuidancePod", StringComparison.OrdinalIgnoreCase) >= 0;
         }

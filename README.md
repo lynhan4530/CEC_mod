@@ -20,7 +20,7 @@ As of **`v0.9.7`**, any *Sea Power* mod author can make custom ships, aircraft, 
    <YourModRoot>/cec_profiles.ini
    ```
    *(Or split profiles across multiple files in `<YourModRoot>/cec/*.ini`.)*
-2. **Define your units, radars, or missiles** — the fastest way is inheriting from any of the 1,717 verified built-in profiles via `CopyFrom=`:
+2. **Define your units, radars, or missiles** — the fastest way is inheriting from any of the 1,749 verified built-in profiles via `CopyFrom=`:
    ```ini
    [Platform:my_mod_ddg_flight_iv]
    CopyFrom = usn_ddg_burke_f2a_079
@@ -53,7 +53,7 @@ See [docs/MODDER_GUIDE.md](docs/MODDER_GUIDE.md) for the complete schema, enum l
   - **Tier 2 (Mid-Course Cooperative — Link 16 / HN-900 / Fort-TVM)**: Local radar lock required to fire, with automatic consort/AWACS mid-course handoff & track rescue.
   - **Tier 3 (Cold War Local Guidance Only — Link 11 / Legacy)**: Local FCR guidance only; datalinks act strictly as track relays.
   - **Tier 0 (Autonomous / Non-Networked)**: No cooperative links.
-- **Built-In Verified Database**: **512** ships & SAM batteries, **268** aircraft, **545** radars, and **392** missiles across Vanilla and major Steam Workshop packs.
+- **Built-In Verified Database**: **514** ships & SAM batteries, **268** aircraft, **557** radars, and **410** missiles across Vanilla and major Steam Workshop packs.
 - **Dual-Engine Bridge**: Works automatically in Vanilla *Sea Power* and alongside **ExtendedGuidance** via a zero-dependency runtime reflection bridge.
 
 ---
