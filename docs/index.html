@@ -260,11 +260,15 @@
       padding: 14px;
       font-size: 0.88rem;
     }
-    .step-card strong {
+    .step-card .step-title {
       display: block;
       color: var(--accent-green);
-      margin-bottom: 4px;
-      font-size: 0.93rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+    }
+    .step-card strong {
+      color: var(--text-main);
     }
     .btn-row {
       display: flex;
@@ -508,15 +512,15 @@
         </p>
         <div class="step-cards">
           <div class="step-card">
-            <strong>1. Drop Template in Your Mod</strong>
+            <div class="step-title">1. Drop Template in Your Mod</div>
             Download the starter template below (or copy <code>cec_profiles.template.ini</code> from the Sea Power CEC mod folder) and save it as <code>&lt;YourModRoot&gt;/cec_profiles.ini</code>.
           </div>
           <div class="step-card">
-            <strong>2. Inherit or Define Profiles</strong>
+            <div class="step-title">2. Inherit or Define Profiles</div>
             Use <code>CopyFrom = &lt;built_in_id&gt;</code> for 2-line setup (search all 1,717 built-in IDs below or in the database tabs), or customize Tier, Datalinks, SARH family, and missile flags.
           </div>
           <div class="step-card">
-            <strong>3. Live-Verify in Alt+F10 / Ctrl+F10</strong>
+            <div class="step-title">3. Live-Verify in Alt+F10 / Ctrl+F10</div>
             Open the F10 Developer Menu &rarr; <strong>CEC</strong> to confirm <code>Profile Source: External: &lt;YourMod&gt;</code>, inspect warnings, and click <strong>Reload External Profiles</strong> without restarting.
           </div>
         </div>
