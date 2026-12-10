@@ -460,24 +460,40 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+      gap: 14px 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 580px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .field.span-2 {
+      grid-column: 1 / -1;
     }
     .field label {
       display: block;
       font-size: 0.8rem;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .field input[type="text"], .field select {
       width: 100%;
+      height: 38px;
       background: var(--bg-card);
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 8px 10px;
+      padding: 0 10px;
       font-size: 0.88rem;
     }
     .field input[type="text"]:focus, .field select:focus {
@@ -660,7 +676,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               </select>
             </div>
             <div class="field">
-              <label for="b-id">Your Entity ID (INI filename or Radar name)</label>
+              <label for="b-id">Entity ID (INI / Radar Name)</label>
               <input type="text" id="b-id" placeholder="e.g. my_mod_ddg_01" value="my_mod_ddg_01" oninput="updateBuilderPreview()" />
             </div>
             <div class="field">
@@ -668,8 +684,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <input type="text" id="b-display" placeholder="e.g. My Custom DDG" oninput="updateBuilderPreview()" />
             </div>
             <div class="field">
-              <label for="b-copyfrom">CopyFrom (optional — search built-in IDs)</label>
-              <input type="text" id="b-copyfrom" list="copyfrom-datalist" placeholder="Type to search built-in IDs..." oninput="updateBuilderPreview()" />
+              <label for="b-copyfrom">CopyFrom (optional)</label>
+              <input type="text" id="b-copyfrom" list="copyfrom-datalist" placeholder="Search 1,717 built-in IDs..." oninput="updateBuilderPreview()" />
               <datalist id="copyfrom-datalist"></datalist>
             </div>
             <div class="field">
@@ -680,6 +696,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <option value="Tier2">Tier2 — Link 16 / Mid-Course Handoff</option>
                 <option value="Tier3">Tier3 — Cold War Local Only</option>
                 <option value="Tier0">Tier0 — Autonomous / Non-Networked</option>
+              </select>
+            </div>
+            <div class="field hidden" id="wrap-guidance">
+              <label for="b-guidance">GuidanceFamily (Missiles)</label>
+              <select id="b-guidance" onchange="updateBuilderPreview()">
+                <option value="">(Inherit / Omit)</option>
+                <option value="ARH">ARH (Active Radar Homing)</option>
+                <option value="SARH">SARH (Semi-Active Radar Homing)</option>
+                <option value="TVM">TVM (Track-Via-Missile)</option>
+                <option value="IR">IR (Infrared)</option>
+                <option value="Command">Command</option>
+                <option value="Passive">Passive (ARM)</option>
+                <option value="Other">Other</option>
               </select>
             </div>
             <div class="field" id="wrap-sarh">
@@ -695,19 +724,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <option value="PlanShtilCw">PlanShtilCw (HHQ-16 / Orekh)</option>
                 <option value="TaiwanSkyBow">TaiwanSkyBow (TK-2 / TK-3)</option>
                 <option value="AspideCw">AspideCw (Albatros / Aspide)</option>
-              </select>
-            </div>
-            <div class="field hidden" id="wrap-guidance">
-              <label for="b-guidance">GuidanceFamily (Missiles)</label>
-              <select id="b-guidance" onchange="updateBuilderPreview()">
-                <option value="">(Inherit / Omit)</option>
-                <option value="ARH">ARH (Active Radar Homing)</option>
-                <option value="SARH">SARH (Semi-Active Radar Homing)</option>
-                <option value="TVM">TVM (Track-Via-Missile)</option>
-                <option value="IR">IR (Infrared)</option>
-                <option value="Command">Command</option>
-                <option value="Passive">Passive (ARM)</option>
-                <option value="Other">Other</option>
               </select>
             </div>
           </div>
@@ -1061,6 +1077,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
       document.getElementById('wrap-datalinks').classList.toggle('hidden', isMissile);
       document.getElementById('wrap-guidance').classList.toggle('hidden', !isMissile);
+      document.getElementById('wrap-sarh').classList.toggle('span-2', isMissile);
       document.getElementById('flags-platform').classList.toggle('hidden', !isPlatform);
       document.getElementById('flags-radar').classList.toggle('hidden', !isRadar);
       document.getElementById('flags-missile').classList.toggle('hidden', !isMissile);
