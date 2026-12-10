@@ -41,7 +41,7 @@ The authoritative real-world capability datasets live in [data/cec_tables/](file
   ```powershell
   powershell -ExecutionPolicy Bypass -File G:\Project\CEC_mod\stage_workshop.ps1
   ```
-  `stage_workshop.ps1` copies `CecMod.dll`, `CecMod.pdb`, `workshop/_info.ini`, and `workshop/preview.jpg` (enforcing Sea Power's `< 1,000,000` byte Workshop preview limit) into `dist/CecMod` and `<GameDir>\Sea Power_Data\StreamingAssets\CecMod`.
+  `stage_workshop.ps1` copies `CecMod.dll`, `CecMod.pdb`, `workshop/_info.ini`, `workshop/preview.jpg` (enforcing Sea Power's `< 1,000,000` byte Workshop preview limit), `docs/cec_profiles.template.ini`, and `docs/MODDER_GUIDE.md` into `dist/CecMod` and `<GameDir>\Sea Power_Data\StreamingAssets\CecMod`.
 - **Regenerate Steam Workshop 8-Image Gallery (`workshop/workshop_images_*.jpg`)**:
   ```powershell
   python G:\Project\CEC_mod\tools\generate_workshop_gallery.py

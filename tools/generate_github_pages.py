@@ -364,6 +364,198 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       font-size: 0.79rem;
       color: var(--text-muted);
     }
+    .modder-hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .modder-hero h2 {
+      color: var(--accent-cyan);
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+    .modder-hero p {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      margin-bottom: 14px;
+    }
+    .step-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.88rem;
+    }
+    .step-card strong {
+      display: block;
+      color: var(--accent-green);
+      margin-bottom: 4px;
+      font-size: 0.93rem;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: rgba(79, 195, 247, 0.16);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+    .btn-primary:hover {
+      background: rgba(79, 195, 247, 0.28);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-cyan);
+    }
+    .modder-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.1fr) minmax(340px, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 980px) {
+      .modder-grid { grid-template-columns: 1fr; }
+    }
+    .modder-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .modder-card h3 {
+      color: var(--accent-cyan);
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .field input[type="text"], .field select {
+      width: 100%;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+    .field input[type="text"]:focus, .field select:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 6px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 0.83rem;
+    }
+    .dl-grid label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+    .flag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    .flag-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .code-preview {
+      width: 100%;
+      min-height: 210px;
+      background: #050a12;
+      color: #cfe8ff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: Consolas, 'Cascadia Code', monospace;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      white-space: pre;
+      overflow-x: auto;
+      resize: vertical;
+    }
+    .warn-box {
+      background: rgba(255, 183, 77, 0.12);
+      border: 1px solid var(--accent-orange);
+      color: var(--accent-orange);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .toast-status {
+      font-size: 0.83rem;
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+    details.template-details {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    details.template-details summary {
+      cursor: pointer;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
   </style>
 </head>
 <body>
@@ -381,12 +573,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
   <div class="container">
     <div class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('matrix')">10×10 Datalink Matrix & Tiers</button>
-      <button class="tab-btn" onclick="switchTab('ships')">Ships (__COUNT_SHIPS__)</button>
-      <button class="tab-btn" onclick="switchTab('aircraft')">Aircraft (__COUNT_AIRCRAFT__)</button>
-      <button class="tab-btn" onclick="switchTab('radars')">Radars (__COUNT_RADARS__)</button>
-      <button class="tab-btn" onclick="switchTab('missiles')">Missiles (__COUNT_MISSILES__)</button>
-      <button class="tab-btn" onclick="switchTab('glossary')">Glossary</button>
+      <button class="tab-btn active" data-tab="matrix" onclick="switchTab('matrix')">10×10 Datalink Matrix & Tiers</button>
+      <button class="tab-btn" data-tab="ships" onclick="switchTab('ships')">Ships (__COUNT_SHIPS__)</button>
+      <button class="tab-btn" data-tab="aircraft" onclick="switchTab('aircraft')">Aircraft (__COUNT_AIRCRAFT__)</button>
+      <button class="tab-btn" data-tab="radars" onclick="switchTab('radars')">Radars (__COUNT_RADARS__)</button>
+      <button class="tab-btn" data-tab="missiles" onclick="switchTab('missiles')">Missiles (__COUNT_MISSILES__)</button>
+      <button class="tab-btn" data-tab="glossary" onclick="switchTab('glossary')">Glossary</button>
+      <button class="tab-btn" data-tab="modders" onclick="switchTab('modders')">For Modders (cec_profiles.ini)</button>
     </div>
 
     <!-- TAB 1: MATRIX -->
@@ -423,10 +616,165 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </table>
       </div>
     </div>
+
+    <!-- TAB 7: FOR MODDERS (EXTERNAL PROFILE BUILDER & TEMPLATE) -->
+    <div id="tab-modders" class="tab-pane hidden">
+      <div class="modder-hero">
+        <h2>Add Native CEC Support to Your Sea Power Mod (Zero Coding Required)</h2>
+        <p>
+          Any Workshop mod can register custom ships, aircraft, SAM batteries, radars, and missiles with <code>Sea Power CEC</code> by dropping a plain-text <code>cec_profiles.ini</code> file in the mod root (or multiple files in <code>&lt;YourModRoot&gt;/cec/*.ini</code>) — no C# DLL dependency and no game INI overrides required.
+        </p>
+        <div class="step-cards">
+          <div class="step-card">
+            <strong>1. Drop Template in Your Mod</strong>
+            Download the starter template below (or copy <code>cec_profiles.template.ini</code> from the Sea Power CEC mod folder) and save it as <code>&lt;YourModRoot&gt;/cec_profiles.ini</code>.
+          </div>
+          <div class="step-card">
+            <strong>2. Inherit or Define Profiles</strong>
+            Use <code>CopyFrom = &lt;built_in_id&gt;</code> for 2-line setup (search all 1,717 built-in IDs below or in the database tabs), or customize Tier, Datalinks, SARH family, and missile flags.
+          </div>
+          <div class="step-card">
+            <strong>3. Live-Verify in Alt+F10 / Ctrl+F10</strong>
+            Open the F10 Developer Menu &rarr; <strong>CEC</strong> to confirm <code>Profile Source: External: &lt;YourMod&gt;</code>, inspect warnings, and click <strong>Reload External Profiles</strong> without restarting.
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="downloadStarterTemplate()">Download Blank cec_profiles.ini Template</button>
+          <button class="btn-secondary" onclick="copyStarterTemplate()">Copy Blank Template</button>
+          <a class="btn-secondary" href="https://github.com/lynhan4530/CEC_mod/blob/main/docs/MODDER_GUIDE.md" target="_blank" rel="noopener">Full Modder Guide (GitHub)</a>
+          <a class="btn-secondary" href="https://github.com/lynhan4530/CEC_mod/blob/main/docs/cec_profiles.example.ini" target="_blank" rel="noopener">Worked Examples (GitHub)</a>
+          <span class="toast-status" id="template-toast"></span>
+        </div>
+      </div>
+
+      <div class="modder-grid">
+        <div class="modder-card">
+          <h3>Interactive Profile Builder</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="b-kind">Section Type</label>
+              <select id="b-kind" onchange="onBuilderKindChange()">
+                <option value="Platform">Platform (Ship / Aircraft / SAM)</option>
+                <option value="Radar">Radar (Sensor System)</option>
+                <option value="Missile">Missile (Ammunition)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="b-id">Your Entity ID (INI filename or Radar name)</label>
+              <input type="text" id="b-id" placeholder="e.g. my_mod_ddg_01" value="my_mod_ddg_01" oninput="updateBuilderPreview()" />
+            </div>
+            <div class="field">
+              <label for="b-display">DisplayName (optional)</label>
+              <input type="text" id="b-display" placeholder="e.g. My Custom DDG" oninput="updateBuilderPreview()" />
+            </div>
+            <div class="field">
+              <label for="b-copyfrom">CopyFrom (optional — search built-in IDs)</label>
+              <input type="text" id="b-copyfrom" list="copyfrom-datalist" placeholder="Type to search built-in IDs..." oninput="updateBuilderPreview()" />
+              <datalist id="copyfrom-datalist"></datalist>
+            </div>
+            <div class="field">
+              <label for="b-tier">CecTier</label>
+              <select id="b-tier" onchange="updateBuilderPreview()">
+                <option value="">(Inherit from CopyFrom / Omit)</option>
+                <option value="Tier1" selected>Tier1 — Full CEC / Blind OTH LOR</option>
+                <option value="Tier2">Tier2 — Link 16 / Mid-Course Handoff</option>
+                <option value="Tier3">Tier3 — Cold War Local Only</option>
+                <option value="Tier0">Tier0 — Autonomous / Non-Networked</option>
+              </select>
+            </div>
+            <div class="field" id="wrap-sarh">
+              <label for="b-sarh" id="lbl-sarh">SarhIllumFamily</label>
+              <select id="b-sarh" onchange="updateBuilderPreview()">
+                <option value="">(Inherit / None)</option>
+                <option value="None">None</option>
+                <option value="UsNatoXBandCw">UsNatoXBandCw (AEGIS SPG-62 / SM-2)</option>
+                <option value="EuroIcwi">EuroIcwi (APAR / ESSM / SM-2)</option>
+                <option value="RuFortTvm">RuFortTvm (S-300F/FM / 48N6)</option>
+                <option value="RuBukCw">RuBukCw (Buk / Shtil / 9M38)</option>
+                <option value="PlanTvm">PlanTvm (HHQ-9 / HQ-9 TVM)</option>
+                <option value="PlanShtilCw">PlanShtilCw (HHQ-16 / Orekh)</option>
+                <option value="TaiwanSkyBow">TaiwanSkyBow (TK-2 / TK-3)</option>
+                <option value="AspideCw">AspideCw (Albatros / Aspide)</option>
+              </select>
+            </div>
+            <div class="field hidden" id="wrap-guidance">
+              <label for="b-guidance">GuidanceFamily (Missiles)</label>
+              <select id="b-guidance" onchange="updateBuilderPreview()">
+                <option value="">(Inherit / Omit)</option>
+                <option value="ARH">ARH (Active Radar Homing)</option>
+                <option value="SARH">SARH (Semi-Active Radar Homing)</option>
+                <option value="TVM">TVM (Track-Via-Missile)</option>
+                <option value="IR">IR (Infrared)</option>
+                <option value="Command">Command</option>
+                <option value="Passive">Passive (ARM)</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="wrap-datalinks">
+            <label style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;font-weight:600;">Datalinks (check all supported standards)</label>
+            <div class="dl-grid" id="b-datalinks">
+              <label><input type="checkbox" value="Usg2Cec" checked onchange="updateBuilderPreview()" /> Usg2Cec</label>
+              <label><input type="checkbox" value="Ttnt" onchange="updateBuilderPreview()" /> Ttnt</label>
+              <label><input type="checkbox" value="Madl" onchange="updateBuilderPreview()" /> Madl</label>
+              <label><input type="checkbox" value="Ifdl" onchange="updateBuilderPreview()" /> Ifdl</label>
+              <label><input type="checkbox" value="Link16" checked onchange="updateBuilderPreview()" /> Link16</label>
+              <label><input type="checkbox" value="PaamsC2" onchange="updateBuilderPreview()" /> PaamsC2</label>
+              <label><input type="checkbox" value="Link11" onchange="updateBuilderPreview()" /> Link11</label>
+              <label><input type="checkbox" value="FortPoliment" onchange="updateBuilderPreview()" /> FortPoliment</label>
+              <label><input type="checkbox" value="Tks2Apd518" onchange="updateBuilderPreview()" /> Tks2Apd518</label>
+              <label><input type="checkbox" value="PlanJsidls" onchange="updateBuilderPreview()" /> PlanJsidls</label>
+              <label><input type="checkbox" value="Hn900" onchange="updateBuilderPreview()" /> Hn900</label>
+            </div>
+          </div>
+
+          <div class="flag-row" id="flags-platform">
+            <label><input type="checkbox" id="f-gateway" onchange="updateBuilderPreview()" /> IsGateway (Airborne MADL/IFDL &harr; CEC/Link 16 gateway)</label>
+          </div>
+          <div class="flag-row hidden" id="flags-radar">
+            <label><input type="checkbox" id="f-mfr" onchange="updateBuilderPreview()" /> IsMfr (Multi-Function Radar)</label>
+            <label><input type="checkbox" id="f-cw" onchange="updateBuilderPreview()" /> IsPureCwIlluminator (CW Dish)</label>
+            <label><input type="checkbox" id="f-awacs" onchange="updateBuilderPreview()" /> IsAwacs (AWACS / AEW&amp;C)</label>
+            <label><input type="checkbox" id="f-synth" onchange="updateBuilderPreview()" /> IsSyntheticDatalink</label>
+          </div>
+          <div class="flag-row hidden" id="flags-missile">
+            <label><input type="checkbox" id="f-lor" onchange="updateBuilderPreview()" /> AllowLaunchOnRemote (Tier 1 ARH blind LOR)</label>
+            <label><input type="checkbox" id="f-handoff" checked onchange="updateBuilderPreview()" /> AllowMidCourseHandoff</label>
+          </div>
+
+          <div id="builder-warnings" class="warn-box hidden"></div>
+        </div>
+
+        <div class="modder-card">
+          <h3>Generated INI Snippet &amp; File Builder</h3>
+          <textarea id="builder-output" class="code-preview" readonly></textarea>
+          <div class="btn-row" style="margin-top:10px;margin-bottom:14px;">
+            <button class="btn-primary" onclick="copyBuilderSnippet()">Copy Snippet</button>
+            <button class="btn-secondary" onclick="appendToBundle()">+ Add to My cec_profiles.ini</button>
+            <span class="toast-status" id="builder-toast"></span>
+          </div>
+
+          <label style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;font-weight:600;">My Assembled <code>cec_profiles.ini</code> (<span id="bundle-count">0</span> section(s))</label>
+          <textarea id="bundle-output" class="code-preview" style="min-height:130px;" placeholder="Click '+ Add to My cec_profiles.ini' to accumulate multiple platforms, radars, and missiles, then download your ready-to-use file."></textarea>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn-primary" onclick="downloadBundle()">Download My cec_profiles.ini</button>
+            <button class="btn-secondary" onclick="copyBundle()">Copy File</button>
+            <button class="btn-secondary" onclick="clearBundle()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="template-details">
+        <summary>Preview Full Blank Starter Template (cec_profiles.template.ini)</summary>
+        <pre id="template-preview" class="code-preview" style="margin-top:12px;max-height:420px;"></pre>
+      </details>
+    </div>
   </div>
 
   <script>
     const DB = __JSON_PAYLOAD__;
+    const TEMPLATE_INI = __TEMPLATE_INI_JSON__;
     let currentTab = 'matrix';
 
     // Column schemas for every table (with per-column 'text' or 'select' filter)
@@ -635,22 +983,235 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     function switchTab(tab) {
       currentTab = tab;
-      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
-        const map = ['matrix', 'ships', 'aircraft', 'radars', 'missiles', 'glossary'];
-        btn.classList.toggle('active', map[idx] === tab);
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
       });
       const isMatrix = (tab === 'matrix');
+      const isModders = (tab === 'modders');
       document.getElementById('tab-matrix').classList.toggle('hidden', !isMatrix);
-      document.getElementById('tab-entities').classList.toggle('hidden', isMatrix);
+      document.getElementById('tab-modders').classList.toggle('hidden', !isModders);
+      document.getElementById('tab-entities').classList.toggle('hidden', isMatrix || isModders);
 
-      if (!isMatrix) {
+      if (!isMatrix && !isModders) {
         document.getElementById('global-search').value = '';
         buildTableHeader(tab, 'entity-thead');
         renderTableBody(tab);
       }
+      if (window.location.hash !== '#' + tab) {
+        history.replaceState(null, '', '#' + tab);
+      }
+    }
+
+    // ---- MODDER TAB & INTERACTIVE PROFILE BUILDER ----
+    const assembledSections = [];
+
+    function downloadTextFile(filename, text) {
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function flashToast(elId, msg) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 2400);
+    }
+
+    function downloadStarterTemplate() {
+      downloadTextFile('cec_profiles.ini', TEMPLATE_INI);
+      flashToast('template-toast', 'Downloaded cec_profiles.ini template!');
+    }
+
+    function copyStarterTemplate() {
+      navigator.clipboard.writeText(TEMPLATE_INI).then(() => flashToast('template-toast', 'Copied blank template to clipboard!'));
+    }
+
+    function populateCopyFromDatalist(kind) {
+      const dl = document.getElementById('copyfrom-datalist');
+      let items = [];
+      if (kind === 'Platform') {
+        items = (DB.ships || []).concat(DB.aircraft || []);
+      } else if (kind === 'Radar') {
+        items = DB.radars || [];
+      } else {
+        items = DB.missiles || [];
+      }
+      const seen = new Set();
+      let html = '';
+      items.forEach(item => {
+        if (!item.id || seen.has(item.id)) return;
+        seen.add(item.id);
+        html += `<option value="${esc(item.id)}">${esc(item.name)} (${esc(item.tier || '')})</option>`;
+      });
+      dl.innerHTML = html;
+    }
+
+    function onBuilderKindChange() {
+      const kind = document.getElementById('b-kind').value;
+      const isPlatform = (kind === 'Platform');
+      const isRadar = (kind === 'Radar');
+      const isMissile = (kind === 'Missile');
+
+      document.getElementById('wrap-datalinks').classList.toggle('hidden', isMissile);
+      document.getElementById('wrap-guidance').classList.toggle('hidden', !isMissile);
+      document.getElementById('flags-platform').classList.toggle('hidden', !isPlatform);
+      document.getElementById('flags-radar').classList.toggle('hidden', !isRadar);
+      document.getElementById('flags-missile').classList.toggle('hidden', !isMissile);
+      document.getElementById('lbl-sarh').textContent = isMissile ? 'RequiredSarhFamily (SARH/TVM)' : 'SarhIllumFamily';
+
+      const idEl = document.getElementById('b-id');
+      if (idEl.value === 'my_mod_ddg_01' || idEl.value === 'MY_CUSTOM_RADAR' || idEl.value === 'my_mod_sam_01') {
+        idEl.value = isPlatform ? 'my_mod_ddg_01' : (isRadar ? 'MY_CUSTOM_RADAR' : 'my_mod_sam_01');
+      }
+      document.getElementById('b-copyfrom').value = '';
+      populateCopyFromDatalist(kind);
+      updateBuilderPreview();
+    }
+
+    function updateBuilderPreview() {
+      const kind = document.getElementById('b-kind').value;
+      const id = (document.getElementById('b-id').value || '').trim() || 'your_entity_id';
+      const display = (document.getElementById('b-display').value || '').trim();
+      const copyFrom = (document.getElementById('b-copyfrom').value || '').trim();
+      const tier = document.getElementById('b-tier').value;
+      const sarh = document.getElementById('b-sarh').value;
+      const guidance = document.getElementById('b-guidance').value;
+
+      const lines = [`[${kind}:${id}]`];
+      if (copyFrom) lines.push(`CopyFrom = ${copyFrom}`);
+      if (display) {
+        const quoted = /[;#"]/.test(display) ? `"${display.replace(/"/g, '\\"')}"` : display;
+        lines.push(`DisplayName = ${quoted}`);
+      }
+      if (tier) lines.push(`CecTier = ${tier}`);
+
+      const warnings = [];
+      if (kind === 'Platform' || kind === 'Radar') {
+        const dls = Array.from(document.querySelectorAll('#b-datalinks input:checked')).map(c => c.value);
+        if (dls.length > 0) {
+          lines.push(`Datalinks = ${dls.join(', ')}`);
+        } else if (!copyFrom) {
+          lines.push('Datalinks = None');
+        }
+        if (tier === 'Tier0' && dls.length > 0) {
+          warnings.push('Tier0 platforms/radars cannot carry cooperative datalinks — CecMod will clamp Datalinks=None.');
+        }
+      }
+
+      if (kind === 'Platform') {
+        if (sarh) lines.push(`SarhIllumFamily = ${sarh}`);
+        if (document.getElementById('f-gateway').checked) {
+          lines.push('IsGateway = true');
+          if (tier === 'Tier0' || tier === 'Tier3') {
+            warnings.push(`${tier} platforms cannot act as stealth gateways — CecMod will clamp IsGateway=false.`);
+          }
+        }
+      } else if (kind === 'Radar') {
+        const isMfr = document.getElementById('f-mfr').checked;
+        const isCw = document.getElementById('f-cw').checked;
+        const isAwacs = document.getElementById('f-awacs').checked;
+        const isSynth = document.getElementById('f-synth').checked;
+        if (sarh) lines.push(`SarhIllumFamily = ${sarh}`);
+        if (isMfr) lines.push('IsMfr = true');
+        if (isCw) lines.push('IsPureCwIlluminator = true');
+        if (isAwacs) lines.push('IsAwacs = true');
+        if (isSynth) lines.push('IsSyntheticDatalink = true');
+        if (isAwacs && (isCw || (sarh && sarh !== 'None'))) {
+          warnings.push('AWACS radars have no CW SARH illuminators — CecMod will clamp IsPureCwIlluminator=false and SarhIllumFamily=None.');
+        }
+        if (isCw && isMfr) {
+          warnings.push('Dedicated pure CW dish illuminators cannot also be MFRs — CecMod will clamp IsMfr=false.');
+        }
+      } else if (kind === 'Missile') {
+        const allowLor = document.getElementById('f-lor').checked;
+        const allowHandoff = document.getElementById('f-handoff').checked;
+        if (guidance) lines.push(`GuidanceFamily = ${guidance}`);
+        if (allowLor || !copyFrom) lines.push(`AllowLaunchOnRemote = ${allowLor ? 'true' : 'false'}`);
+        if (allowHandoff || !copyFrom) lines.push(`AllowMidCourseHandoff = ${allowHandoff ? 'true' : 'false'}`);
+        if (sarh) lines.push(`RequiredSarhFamily = ${sarh}`);
+        if (allowLor && tier && tier !== 'Tier1') {
+          warnings.push(`${tier} missiles cannot blind Launch-on-Remote — CecMod will clamp AllowLaunchOnRemote=false.`);
+        }
+        if (allowLor && (guidance === 'SARH' || guidance === 'TVM')) {
+          warnings.push('SARH/TVM missiles cannot blind LOR directly — leave AllowLaunchOnRemote=false and set RequiredSarhFamily for Forward Pass / Own-Ship Terminal LOR.');
+        }
+        if (sarh && sarh !== 'None' && guidance && guidance !== 'SARH' && guidance !== 'TVM') {
+          warnings.push(`Non-SARH/TVM (${guidance}) missiles do not use RequiredSarhFamily — CecMod will clamp RequiredSarhFamily=None.`);
+        }
+      }
+
+      document.getElementById('builder-output').value = lines.join('\n');
+      const warnEl = document.getElementById('builder-warnings');
+      if (warnings.length > 0) {
+        warnEl.innerHTML = '<strong>Doctrinal Guardrail Notice:</strong><br>' + warnings.map(w => '&bull; ' + esc(w)).join('<br>');
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+    }
+
+    function copyBuilderSnippet() {
+      const txt = document.getElementById('builder-output').value;
+      navigator.clipboard.writeText(txt).then(() => flashToast('builder-toast', 'Snippet copied!'));
+    }
+
+    function renderBundle() {
+      document.getElementById('bundle-count').textContent = String(assembledSections.length);
+      if (assembledSections.length === 0) {
+        document.getElementById('bundle-output').value = '';
+        return;
+      }
+      const header = '; Generated with Sea Power CEC Profile Builder (https://lynhan4530.github.io/CEC_mod/#modders)\n; Save as <YourModRoot>/cec_profiles.ini\n\n';
+      document.getElementById('bundle-output').value = header + assembledSections.join('\n\n') + '\n';
+    }
+
+    function appendToBundle() {
+      const txt = document.getElementById('builder-output').value.trim();
+      if (!txt) return;
+      assembledSections.push(txt);
+      renderBundle();
+      flashToast('builder-toast', `Added section #${assembledSections.length}!`);
+    }
+
+    function copyBundle() {
+      const txt = document.getElementById('bundle-output').value.trim();
+      if (!txt) return;
+      navigator.clipboard.writeText(txt).then(() => flashToast('builder-toast', 'Copied cec_profiles.ini!'));
+    }
+
+    function downloadBundle() {
+      const txt = document.getElementById('bundle-output').value.trim() || document.getElementById('builder-output').value.trim();
+      if (!txt) return;
+      downloadTextFile('cec_profiles.ini', txt + '\n');
+      flashToast('builder-toast', 'Downloaded cec_profiles.ini!');
+    }
+
+    function clearBundle() {
+      assembledSections.length = 0;
+      renderBundle();
+    }
+
+    function initModdersTab() {
+      document.getElementById('template-preview').textContent = TEMPLATE_INI;
+      populateCopyFromDatalist('Platform');
+      updateBuilderPreview();
     }
 
     initMatrix();
+    initModdersTab();
+
+    // Support direct deep links like #modders, #ships, #radars, #missiles
+    const initHash = (window.location.hash || '').replace('#', '').toLowerCase();
+    if (['matrix', 'ships', 'aircraft', 'radars', 'missiles', 'glossary', 'modders'].includes(initHash)) {
+      switchTab(initHash);
+    }
   </script>
 </body>
 </html>
@@ -660,7 +1221,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 def main():
     data = build_data()
     payload = json.dumps(data, ensure_ascii=False)
+    template_path = REPO_ROOT / "docs" / "cec_profiles.template.ini"
+    template_text = template_path.read_text(encoding="utf-8") if template_path.exists() else ""
+    template_json = json.dumps(template_text, ensure_ascii=False)
+
     html = HTML_TEMPLATE.replace("__JSON_PAYLOAD__", payload)
+    html = html.replace("__TEMPLATE_INI_JSON__", template_json)
     html = html.replace("__COUNT_SHIPS__", str(len(data["ships"])))
     html = html.replace("__COUNT_AIRCRAFT__", str(len(data["aircraft"])))
     html = html.replace("__COUNT_RADARS__", str(len(data["radars"])))

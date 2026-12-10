@@ -27,6 +27,14 @@ if (Test-Path (Join-Path $BuildOut "CecMod.pdb")) {
 }
 Copy-Item (Join-Path $WorkshopAssets "_info.ini") -Destination $DistDir
 Copy-Item (Join-Path $WorkshopAssets "preview.jpg") -Destination $DistDir
+$TemplateSrc = Join-Path $RepoRoot "docs\cec_profiles.template.ini"
+if (Test-Path $TemplateSrc) {
+    Copy-Item $TemplateSrc -Destination $DistDir
+}
+$ModderGuideSrc = Join-Path $RepoRoot "docs\MODDER_GUIDE.md"
+if (Test-Path $ModderGuideSrc) {
+    Copy-Item $ModderGuideSrc -Destination $DistDir
+}
 
 $previewItem = Get-Item (Join-Path $DistDir "preview.jpg")
 if ($previewItem.Length -gt 1000000) {

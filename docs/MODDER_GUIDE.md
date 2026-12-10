@@ -4,6 +4,11 @@
 
 If a player does not have `CecMod` installed, *Sea Power* simply ignores those files.
 
+> **Quick Links**
+> - **Interactive Profile Builder & Template Download**: [https://lynhan4530.github.io/CEC_mod/#modders](https://lynhan4530.github.io/CEC_mod/#modders)
+> - **Blank Starter Template** (copy & rename to `cec_profiles.ini`): [`cec_profiles.template.ini`](cec_profiles.template.ini) (also bundled directly in the Steam Workshop mod folder)
+> - **Worked Examples**: [`cec_profiles.example.ini`](cec_profiles.example.ini)
+
 ---
 
 ## 1. Where to Put Your Profile Files

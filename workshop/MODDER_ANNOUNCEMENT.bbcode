@@ -1,0 +1,51 @@
+[h1]For Mod Authors: How to Add Sea Power CEC Support to Your Mod (No Coding Required)[/h1]
+
+As of [b]Sea Power CEC v0.9.7[/b], any Sea Power mod can natively register custom ships, aircraft, SAM batteries, radars, and missiles with the CEC / Datalink engine — using a single plain-text INI file, with [b]zero C# code, zero DLL dependencies, and zero vanilla INI overrides[/b].
+
+If a player subscribes to your mod [i]without[/i] Sea Power CEC, Sea Power safely ignores the file. If they have Sea Power CEC installed, your units automatically participate in real-world Tier 1/2/3 networked warfare!
+
+[hr][/hr]
+[h2]Quick Start (3 Steps)[/h2]
+[olist]
+[*][b]Get the Blank Starter Template:[/b]
+  [list]
+  [*]Bundled right inside this mod's folder as [i]cec_profiles.template.ini[/i] (and [i]MODDER_GUIDE.md[/i])
+  [*]Or download / generate one online with searchable built-in IDs: [url=https://lynhan4530.github.io/CEC_mod/#modders][b]Interactive CEC Profile Builder[/b][/url]
+  [*]Direct GitHub links: [url=https://github.com/lynhan4530/CEC_mod/blob/main/docs/cec_profiles.template.ini]cec_profiles.template.ini[/url] | [url=https://github.com/lynhan4530/CEC_mod/blob/main/docs/cec_profiles.example.ini]cec_profiles.example.ini[/url] | [url=https://github.com/lynhan4530/CEC_mod/blob/main/docs/MODDER_GUIDE.md]MODDER_GUIDE.md[/url]
+  [/list]
+[*][b]Place & Edit in Your Mod Folder:[/b]
+  Save the file as [i]<YourModRoot>/cec_profiles.ini[/i] (or split profiles across multiple files in [i]<YourModRoot>/cec/*.ini[/i]).
+
+  The fastest way is inheriting from any of our [b]1,717 built-in verified profiles[/b] using [i]CopyFrom=[/i]:
+  [code]
+  [Platform:my_mod_ddg_flight_iv]
+  CopyFrom = usn_ddg_burke_f2a_079
+  DisplayName = My Custom DDG Flight IV
+
+  [Radar:MY_SPY_AESA]
+  CopyFrom = eu_SPY-1D(V)
+  DisplayName = My Custom SPY AESA
+
+  [Missile:my_mod_sm6_custom]
+  CopyFrom = usn_rim-174a
+  DisplayName = My Custom SM-6
+  [/code]
+  Or define platforms, radars, and missiles from scratch with [i]CecTier[/i], [i]Datalinks[/i], [i]SarhIllumFamily[/i], [i]IsGateway[/i], [i]IsMfr[/i], [i]IsAwacs[/i], [i]IsPureCwIlluminator[/i], and [i]GuidanceFamily[/i].
+[*][b]Live-Verify & Hot-Reload In-Game:[/b]
+  Launch Sea Power with your mod + Sea Power CEC enabled and press [b]Alt + F10[/b] or [b]Ctrl + F10[/b] (or click [b]CEC[/b] on the F10 Developer Menu):
+  [list]
+  [*]Confirm [b]Profile Source: External: <YourMod>[/b] appears on your units, radars, and missiles.
+  [*]Check the collapsible [b]External Load Warnings[/b] panel for any typos, missing [i]CopyFrom=[/i] IDs, or doctrinal clamps.
+  [*]Edit your [i]cec_profiles.ini[/i] on disk and click [b]Reload External Profiles[/b] to test changes immediately without restarting Sea Power!
+  [/list]
+[/olist]
+
+[hr][/hr]
+[h2]Good to Know[/h2]
+[list]
+[*][b]Mod Manager Load Order Respected:[/b] Higher-priority mods override lower-priority external mods; only enabled mods are scanned.
+[*][b]Built-In Profiles Protected by Default:[/b] Verified built-in entries cannot be overwritten by external mods unless a user explicitly sets [i]AllowExternalOverrides = true[/i] in [i]BepInEx/config/com.cecmod.seapower.cfg[/i].
+[*][b]Real-World Doctrinal Guardrails:[/b] Impossible combinations (e.g., AWACS CW SARH illuminators, Tier 2/3 blind Launch-on-Remote missiles) are automatically clamped with a clear warning in F10 and [i]BepInEx/LogOutput.log[/i].
+[/list]
+
+Questions, new datalink requests, or feedback? Drop a reply below!
