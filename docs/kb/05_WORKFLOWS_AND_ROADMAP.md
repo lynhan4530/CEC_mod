@@ -27,6 +27,11 @@ The authoritative real-world capability datasets live in [data/cec_tables/](file
 
 ## 2. Building & Staging the Mod
 
+- **Run Automated Unit Tests (`CecMod.Tests`)**:
+  ```powershell
+  dotnet run --project G:\Project\CEC_mod\CecMod.Tests\CecMod.Tests.csproj -c Release
+  ```
+  Exercises external profile INI scanning, Mod Manager priority order, built-in override protection, `CopyFrom=` inheritance + cycle/missing-target guards, doctrinal sanity clamping, BOM/comment/typo tolerance, and O(1) lookup performance without requiring Unity or Sea Power runtime assemblies.
 - **Release Compile Only**:
   ```powershell
   dotnet build G:\Project\CEC_mod\CecMod\CecMod.csproj -c Release
@@ -48,6 +53,6 @@ The authoritative real-world capability datasets live in [data/cec_tables/](file
 - Inspect `BepInEx/LogOutput.log` for `[CEC]` runtime entries (`Launch-on-Remote`, `Handoff`, `Terminal-Illum Handoff`, `Detected ExtendedGuidance assembly`) as well as snapshots mirrored from clicking `"Log Snapshot to F10 Event Log"`.
 
 ## 4. Roadmap & Active Specs
-- **Current Release (`v0.9.6`)**: 4-Tier CEC qualification engine, 10x10 datalink matrix, Project Mountain Top Forward Pass SARH, Own-Ship Terminal Illumination CEC LOR, stealth MADL/IFDL intra-flight isolation & airborne gateway bridging, 4/3-earth radio-horizon reach & strict SATCOM gating, autonomous `Weapons Free` EMCON protection, 15-hook `ExtendedGuidance` runtime compatibility bridge, contextual hover telemetry, and `CecDebugOverlay` (`Alt+F10` / `Ctrl+F10`), covering 780 platforms (512 ships & SAM batteries, 268 aircraft), 545 radars, and 392 missiles across all major Steam Workshop packs.
+- **Current Release (`v0.9.7`)**: 4-Tier CEC qualification engine, 10x10 datalink matrix, Project Mountain Top Forward Pass SARH, Own-Ship Terminal Illumination CEC LOR, stealth MADL/IFDL intra-flight isolation & airborne gateway bridging, 4/3-earth radio-horizon reach & strict SATCOM gating, autonomous `Weapons Free` EMCON protection, 15-hook `ExtendedGuidance` runtime compatibility bridge, contextual hover telemetry, `CecDebugOverlay` (`Alt+F10` / `Ctrl+F10`), and **External Modder CEC Profile Support** (`<ModRoot>/cec_profiles.ini` & `<ModRoot>/cec/*.ini`, `CopyFrom=` inheritance, doctrinal clamping, BepInEx config protection, and live F10 reload), covering 780 built-in platforms (512 ships & SAM batteries, 268 aircraft), 545 radars, and 392 missiles across all major Steam Workshop packs.
 - **Planned / Approved Next Module (Not Yet Implemented in `CecMod/`)**:
   - [TASK_DYNAMIC_RCS.md](file:///G:/Project/CEC_mod/TASK_DYNAMIC_RCS.md) — **Dynamic Radar Cross Section (RCS) Engine**: Event-driven external weapon & pylon RCS delta on aircraft, incremental RCS shedding on weapon release, residual pylon floor RCS, 3D yaw/pitch/bank aspect projection, stealth weapon bay door bloom, and FCR aspect correction.

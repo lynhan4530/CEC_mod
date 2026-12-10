@@ -2,6 +2,25 @@
 
 All notable changes to **Sea Power CEC (`CecMod`)** are documented in this file.
 
+## [0.9.7] - 2026-12-10
+
+### Added
+- **External Modder CEC Profile Support (`CecConfig.cs`, `CecExternalProfileLoader.cs`)**:
+  - Added automatic scanning of enabled *Sea Power* Mod Manager directories (`FileManager.Instance.Directories`, verified highest-priority-first order: index `0` = `user`/`Mod1`..`ModN`, skipping `LayerKind.Base`) for `<ModRoot>/cec_profiles.ini` and `<ModRoot>/cec/*.ini` (alphabetical order within a mod; higher-priority mods override lower-priority mods).
+  - Supports `[Platform:<id>]`, `[Radar:<id>]`, and `[Missile:<id>]` INI sections with optional `CopyFrom=<id>` inheritance (from built-in `CecDataTables` entries or external profiles across files/mods, with self-cycle, multi-node cycle, max-depth-16, and missing-target guards).
+  - Added real-world **doctrinal sanity clamping** on external profiles with clear warnings: blocks AWACS CW/SARH illumination (`IsAwacs` clamps `IsPureCwIlluminator=false` and `SarhIllumFamily=None`), prevents synthetic datalinks from acting as AWACS/CW illuminators, prevents pure CW dishes from claiming `IsMfr=true`, enforces Tier 0/2/3 missile Launch-on-Remote & Tier 0/3 handoff restrictions, clamps SARH/TVM blind LOR and non-SARH `RequiredSarhFamily`, and prevents Tier 0/3 platforms from claiming `IsGateway=true`.
+  - Added resilient INI parsing with UTF-8 BOM stripping, `;`/`#`/`//` full-line & inline comments, quoted strings, `" (P2027)"` key normalization, case-insensitive keys/enums/booleans, and common key/enum shorthand aliases without aborting on typos or malformed lines.
+  - Added BepInEx configuration (`BepInEx/config/com.cecmod.seapower.cfg`, `[ExternalProfiles]`): `EnableExternalProfiles = true` (default) and `AllowExternalOverrides = false` (default — protects built-in verified `CecDataTables` entries unless explicitly enabled by the user).
+  - Added O(1) lock-free volatile snapshot lookups in `CecCapability` (`TryGetPlatformProfile`, `TryGetRadarProfile`, `TryGetMissileProfile`) with `EnsureLoaded()` lazy startup deferral for early BepInEx `Awake()` timing plus `FileManagerRefreshPatch` auto-refresh on `FileManager.RefreshSearchDirectories()`.
+- **Enhanced `CecDebugOverlay` (`Alt+F10` / `Ctrl+F10`)**:
+  - Added External Profiles status banner (loaded `P/R/M` counts, file/mod count, `Built-ins: Protected/Allowed`) and collapsible **External Load Warnings** list.
+  - Added color-coded **Profile Source** tags (`Built-in` / `External: <Mod>` / `Default Tier 3`) for the selected Shooter, Shooter Radars, Cooperative Consort, evaluated Ammo, and `"Log Snapshot to F10 Event Log"` entries.
+  - Added **"Reload External Profiles"** hot-reload button (reloads `com.cecmod.seapower.cfg` and rescans enabled Mod Manager folders live without restarting *Sea Power*).
+- **Modder Documentation & Offline Unit Test Suite**:
+  - Added `docs/MODDER_GUIDE.md` and `docs/cec_profiles.example.ini`.
+  - Added `CecMod.Tests/` (`.NET 8` standalone unit test suite covering parsing, directory priority, built-in protection, `CopyFrom=` inheritance/cycles/missing targets, doctrinal clamping, BOM/comments/aliases, P2027 normalization, config disable toggle, and O(1) fast-path throughput).
+  - Bumped `CecPlugin.PluginVersion` to `"0.9.7"`.
+
 ## [0.9.6] - 2026-12-10
 
 ### Fixed

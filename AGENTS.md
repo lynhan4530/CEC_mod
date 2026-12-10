@@ -3,7 +3,7 @@
 > **Auto-Loaded Workspace Entry Point**: Read this file first in every session. Follow the routing table below to read only the specific `docs/kb/` document needed for the current task.
 
 ## 1. Project Identity & Core Vision ("Why We Made This Mod")
-- **Mod**: `Sea Power CEC` (`CecMod.dll`, GUID `com.cecmod.seapower`, version `0.9.6`)
+- **Mod**: `Sea Power CEC` (`CecMod.dll`, GUID `com.cecmod.seapower`, version `0.9.7`)
 - **Target Game**: *Sea Power: Naval Combat in the Missile Age* (`Seapower-Scripts.dll`, Unity 2022.3 Mono, .NET Standard 2.1, BepInEx 5.4.21, Harmony 2.2, Anchor Chain Workshop ID `3380210757`)
 - **Why This Mod Exists**:
   - The *Sea Power* Steam Workshop has many modern mods (such as *Pacific 2027 - Dynamic Campaign*, *Euromod*, and modern ship/aircraft/weapon packs) featuring platforms, radars, and weapons that can perform **Cooperative Engagement Capability (CEC)** in the real world.
@@ -36,10 +36,11 @@
 
 ## 4. Repository Quick Map
 
-- `CecMod/` — C# mod source (`Plugin.cs`, `AnchorChainEntry.cs`, `CecCapability.cs`, `CecDataTables.g.cs`, `EgBridge.cs`, `CecDebugOverlay.cs`, `Patches/*.cs`)
+- `CecMod/` — C# mod source (`Plugin.cs`, `AnchorChainEntry.cs`, `CecConfig.cs`, `CecExternalProfileLoader.cs`, `CecCapability.cs`, `CecDataTables.g.cs`, `EgBridge.cs`, `CecDebugOverlay.cs`, `Patches/*.cs`)
+- `CecMod.Tests/` — Standalone `.NET 8` offline unit test suite for `CecExternalProfileLoader` & `CecConfig`
 - `data/cec_tables/` — Verified CSV source-of-truth datasets (`00_Glossary.csv` through `06_Missiles.csv`)
 - `tools/` — Python table generator (`generate_cec_tables.py`)
-- `docs/kb/` — Current AI knowledge base (`01` through `05`)
+- `docs/kb/` — Current AI knowledge base (`01` through `05`); plus `docs/MODDER_GUIDE.md` & `docs/cec_profiles.example.ini`
 - `docs/archive/` — Historical completed plans/specs (do **not** treat as current implementation)
 - `scratch/` — Decompiled `Seapower-Scripts.dll` C# source & `Decompiler/` tool
 - `workshop/` & `dist/` — Steam Workshop metadata/assets (`_info.ini`, `preview.jpg`, `WORKSHOP_DESCRIPTION.bbcode`) and packaged build output

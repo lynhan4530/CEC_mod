@@ -1,4 +1,4 @@
-[h1]Cooperative Engagement Capability (CEC) — v0.9.6[/h1]
+[h1]Cooperative Engagement Capability (CEC) — v0.9.7[/h1]
 
 Brings authentic ship-to-ship and airborne [b]Cooperative Engagement Capability (CEC)[/b], [b]Launch-on-Remote (LOR)[/b], and [b]Engage-on-Remote / Forward Pass[/b] networked warfare to [i]Sea Power: Naval Combat in the Missile Age[/i] — with [b]zero INI file overrides[/b] and seamless support for both [b]Vanilla Sea Power[/b] and [b]ExtendedGuidance[/b].
 
@@ -32,11 +32,12 @@ Evaluates [b]512 ships & SAM batteries, 268 aircraft, 545 radars, and 392 missil
 [list]
 [*][b]Dual-Engine Support:[/b] Works out of the box in [b]Vanilla Sea Power[/b] AND with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3784474738][b]ExtendedGuidance[/b][/url] via a built-in 15-hook runtime bridge (zero hard dependency).
 [*][b]Out-of-the-Box Mod Support (Zero INI Overrides):[/b] Pre-configured for [b]Vanilla[/b], [b]Pacific 2027 - Dynamic Campaign[/b], [b]Euromod[/b] ([i]Main Pack, Modern US Navy, British, French/CDG, German F124/F125/F126/F127, Italian PPX/PPA, Dutch, Spanish, Scandinavian/NASAMS, Australian/RAN, JMSDF, ROKN/FFX Batch IV, Indian, Chilean, Canadian, Taiwan[/i]), [b]Republic of China Armed Forces (ROCAF) & Modern ROCN[/b] ([i]E-2K, F-16V, F-CK-1, Mirage 2000-5, Tuo Chiang, Yu Shan, Kee Lung, TK-3 Sky Bow III[/i]), [b]PLAN Pack, PLAAF Aircraft Pack & Chinese Ground Pack[/b] ([i]J-20A, J-35, J-36, J-50, J-16, J-15, J-10C, KJ-500/600/3000, Y-9DZ/JZ/LG, Shandong, Liaoning, HQ-9B/9C/16/19/22A[/i]), [b]Russian Navy 21 & S-400 SAM[/b] ([i]Kuznetsov, Buyan-M, A-50, MiG-29K/M/SMT, MiG-31/R-77ME, Su-27/30SM2/33/35, Su-57, Tu-160, Buk-M2/M3, S-300PMU2/S-400[/i]), [b]US Naval Aviation & Strategic Strike[/b] ([i]Ford CVN, F-35B/C Blk 4, F-22, F-15E/EX/K, F-16C, AV-8B+, E-2D/C 2000, P-8A, MH-60R, B-1B, B-2A, B-52H, MQ-9, RQ-170, Modern AEW&C[/i]), [b]JASDF F-2A/EC-2, French/Allied Mirage 2000-5/9, Eurofighter, Rafale, Gripen, GlobalEye[/b], and [b]SAM Pack / Dingtools Weapons[/b].
+[*][b]External Modder Profile Support (Zero DLL Dependency):[/b] Third-party mod authors can drop [i]cec_profiles.ini[/i] or [i]cec/*.ini[/i] into their mod folder to register custom [i][Platform:<id>][/i], [i][Radar:<id>][/i], and [i][Missile:<id>][/i] profiles with [i]CopyFrom=[/i] inheritance and automatic real-world doctrinal guardrails — while verified built-in profiles stay protected by default ([i]AllowExternalOverrides = false[/i] in [i]BepInEx/config/com.cecmod.seapower.cfg[/i]).
 [/list]
 
 [hr][/hr]
 [h2]In-Game Diagnostic Overlay (Alt + F10 / Ctrl + F10)[/h2]
-Press [b]Alt + F10[/b] or [b]Ctrl + F10[/b] (or click [b]CEC[/b] on the F10 toolbar) to inspect live unit [b]CEC Tier, Datalinks, Gateway & EMCON state[/b], [b]Consort Range vs. 4/3-Earth Horizon Reach[/b], [b]Launch-on-Remote gating[/b], [b]Weapon State / Firing Arcs[/b], and [b]Autonomous AI (Weapons Free)[/b] diagnostics.
+Press [b]Alt + F10[/b] or [b]Ctrl + F10[/b] (or click [b]CEC[/b] on the F10 toolbar) to inspect live unit [b]CEC Tier, Profile Source (Built-in / External / Default Tier 3), Datalinks, Gateway & EMCON state[/b], [b]Consort Range vs. 4/3-Earth Horizon Reach[/b], [b]Launch-on-Remote gating[/b], [b]Weapon State / Firing Arcs[/b], [b]Autonomous AI (Weapons Free)[/b] diagnostics, and [b]External Load Warnings[/b] — with a live [b]Reload External Profiles[/b] button.
 
 [hr][/hr]
 [h2]Installation Requirements[/h2]

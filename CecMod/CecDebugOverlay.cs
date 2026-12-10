@@ -23,6 +23,8 @@ namespace CecMod
         private static bool _bringToFrontPending;
         private static int _lastDmDrawFrame = -1;
         private static float _lastOverlayErrorLogTime = -10f;
+        private static bool _showExternalWarnings = true;
+        private static string _lastReloadStatus = string.Empty;
 
         private static Type _attackingStateType;
         private static System.Reflection.FieldInfo _attackingTargetItemField;
@@ -229,6 +231,8 @@ namespace CecMod
                     GUILayout.Space(8f);
                 }
 
+                DrawExternalProfilesStatus();
+
                 ObjectBase selected = Singleton<RenderPosition>.InstanceExists()
                     ? Singleton<RenderPosition>.Instance.getSelectedObject()
                     : null;
@@ -239,11 +243,13 @@ namespace CecMod
                 {
                     string iniName = selected._obp?._objectIniName ?? "Unknown";
                     var profile = CecCapability.GetPlatformProfile(selected);
+                    var profileSource = CecCapability.GetPlatformProfileSource(selected);
                     var network = CecCapability.GetPlatformNetwork(selected);
                     bool airEmcon = CecCapability.IsPlatformInAirRadarEmcon(selected);
                     bool surfEmcon = CecCapability.IsPlatformInSurfaceRadarEmcon(selected);
 
                     GUILayout.Label($"<b>Unit:</b> {selected.FullIDData()} ({iniName})");
+                    GUILayout.Label($"<b>Profile Source:</b> {FormatProfileSource(profileSource)}");
                     GUILayout.Label($"<b>CEC Tier:</b> {FormatTier(profile.CecTier)}");
                     GUILayout.Label($"<b>Datalinks:</b> {FormatDatalinks(profile.Datalinks)}");
                     GUILayout.Label($"<b>Network:</b> {network}  |  <b>Gateway:</b> {(profile.IsGateway ? "<color=lime>YES</color>" : "No")}");
@@ -289,6 +295,7 @@ namespace CecMod
                     if (consort != null)
                     {
                         var consortProf = CecCapability.GetPlatformProfile(consort);
+                        var consortSource = CecCapability.GetPlatformProfileSource(consort);
                         var interaction = CecCapability.EvaluateInteraction(selected, consort);
                         float linkDist = CecCapability.HorizontalDistance(selected.transform.position, consort.transform.position);
                         float consortDistNm = linkDist * 0.036285132f;
@@ -297,6 +304,7 @@ namespace CecMod
                         string maxReachStr = float.IsPositiveInfinity(maxReachNm) ? "SATCOM (Unlimited)" : $"{maxReachNm:F1} nmi";
 
                         GUILayout.Label($"<b>Consort:</b> {consort.FullIDData()} ({consort._obp?._objectIniName})");
+                        GUILayout.Label($"<b>Consort Source:</b> {FormatProfileSource(consortSource)}");
                         GUILayout.Label($"<b>Consort Tier:</b> {FormatTier(consortProf.CecTier)}  |  <b>Link:</b> {FormatDatalinks(consortProf.Datalinks)}");
                         GUILayout.Label($"<b>Consort Range:</b> {consortDistNm:F1} nmi (Max: {maxReachStr})  |  <b>Horizon Reach:</b> {(inReach ? "<color=lime>IN REACH</color>" : "<color=red>OUT OF REACH</color>")}");
                         GUILayout.Label($"<b>Interaction:</b> <color=lime>{interaction}</color>");
@@ -314,10 +322,11 @@ namespace CecMod
                     if (ammo?._ap != null)
                     {
                         var missileProf = CecCapability.GetMissileProfile(ammo._ap);
+                        var missileSource = CecCapability.GetMissileProfileSource(ammo._ap);
                         bool canLaunchRemote = CecCapability.CanPerformLaunchOnRemote(selected, ammo._ap, target);
                         string hoverTag = CecCapability.GetHoverTelemetryTag(selected, ammo._ap, target);
 
-                        GUILayout.Label($"<b>Ammo:</b> {ammo._ap._ammunitionFileName} ({missileProf.GuidanceFamily})");
+                        GUILayout.Label($"<b>Ammo:</b> {ammo._ap._ammunitionFileName} ({missileProf.GuidanceFamily})  |  <b>Source:</b> {FormatProfileSource(missileSource)}");
                         GUILayout.Label($"<b>Launch on Remote:</b> {(canLaunchRemote ? "<color=lime>ALLOWED</color>" : "<color=red>BLOCKED</color>")}");
                         GUILayout.Label($"<b>Tooltip Tag:</b> {CleanTagForDisplay(hoverTag)}");
                     }
@@ -358,6 +367,14 @@ namespace CecMod
                     ToggleShipEmcon(selected);
                 }
                 GUILayout.EndHorizontal();
+                if (GUILayout.Button("Reload External Profiles"))
+                {
+                    ReloadExternalProfilesFromUi();
+                }
+                if (!string.IsNullOrEmpty(_lastReloadStatus))
+                {
+                    GUILayout.Label($"<color=grey>{_lastReloadStatus}</color>");
+                }
             }
             catch (Exception ex)
             {
@@ -425,6 +442,138 @@ namespace CecMod
             }
 
             GUILayout.Label($"<b>Air Search:</b> {airOn}/{airTotal} Active  |  <b>Surface:</b> {surfOn}/{surfTotal} Active  |  <b>FCR:</b> {fcrOn}/{fcrTotal} Active");
+
+            if (obp._sensorSystems != null && obp._sensorSystems.Count > 0)
+            {
+                int builtInRadars = 0;
+                int externalRadars = 0;
+                int defaultRadars = 0;
+                StringBuilder notable = null;
+                HashSet<string> seenNames = null;
+
+                for (int i = 0; i < obp._sensorSystems.Count; i++)
+                {
+                    if (!(obp._sensorSystems[i] is SensorSystemRadar r) || string.IsNullOrEmpty(r._systemName))
+                        continue;
+
+                    if (seenNames == null)
+                        seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    if (!seenNames.Add(r._systemName))
+                        continue;
+
+                    ProfileSourceInfo src = CecCapability.GetRadarProfileSource(r);
+                    switch (src.Kind)
+                    {
+                        case ProfileSourceKind.External:
+                            externalRadars++;
+                            if (notable == null) notable = new StringBuilder();
+                            if (notable.Length > 0) notable.Append(", ");
+                            notable.Append($"{r._systemName} [{src.DisplayTag}]");
+                            break;
+                        case ProfileSourceKind.BuiltIn:
+                            builtInRadars++;
+                            break;
+                        default:
+                            defaultRadars++;
+                            break;
+                    }
+                }
+
+                if (builtInRadars + externalRadars + defaultRadars > 0)
+                {
+                    string summary = $"<b>Radar Profiles:</b> {builtInRadars} Built-in";
+                    if (externalRadars > 0)
+                        summary += $"  |  <color=#4FC3F7>{externalRadars} External</color>";
+                    if (defaultRadars > 0)
+                        summary += $"  |  <color=orange>{defaultRadars} Default Tier 3</color>";
+                    GUILayout.Label(summary);
+
+                    if (notable != null && notable.Length > 0)
+                    {
+                        GUILayout.Label($"<color=#4FC3F7><b>External Radars:</b> {notable}</color>");
+                    }
+                }
+            }
+        }
+
+        private static void DrawExternalProfilesStatus()
+        {
+            ExternalProfileLoadSummary summary = CecExternalProfileLoader.GetSummary();
+            string overridesStr = summary.AllowExternalOverrides ? "<color=yellow>Allowed</color>" : "<color=lime>Protected</color>";
+
+            if (!summary.Enabled)
+            {
+                GUILayout.Label("<color=grey><b>External Profiles:</b> Disabled (EnableExternalProfiles=false)</color>");
+                GUILayout.Space(4f);
+                return;
+            }
+
+            int totalExt = summary.PlatformCount + summary.RadarCount + summary.MissileCount;
+            string statusLine = !summary.Loaded
+                ? "<color=yellow>Pending FileManager init</color>"
+                : (totalExt > 0
+                    ? $"<color=#4FC3F7>{summary.PlatformCount}P / {summary.RadarCount}R / {summary.MissileCount}M</color> ({summary.LoadedFileCount} file(s), {summary.LoadedModCount} mod(s))"
+                    : $"<color=grey>0 loaded ({summary.ScannedModCount} mod(s) scanned)</color>");
+
+            GUILayout.Label($"<b>External Profiles:</b> {statusLine}  |  <b>Built-ins:</b> {overridesStr}");
+
+            if (summary.Warnings.Count > 0)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label($"<color=orange><b>External Load Warnings ({summary.Warnings.Count}):</b></color>");
+                if (GUILayout.Button(_showExternalWarnings ? "Hide" : "Show", GUILayout.Width(55f)))
+                {
+                    _showExternalWarnings = !_showExternalWarnings;
+                }
+                GUILayout.EndHorizontal();
+
+                if (_showExternalWarnings)
+                {
+                    int maxDisplay = Math.Min(summary.Warnings.Count, 12);
+                    for (int i = 0; i < maxDisplay; i++)
+                    {
+                        GUILayout.Label($"<color=orange>• {summary.Warnings[i]}</color>");
+                    }
+                    if (summary.Warnings.Count > maxDisplay)
+                    {
+                        GUILayout.Label($"<color=grey>... and {summary.Warnings.Count - maxDisplay} more (see BepInEx/LogOutput.log)</color>");
+                    }
+                }
+            }
+
+            GUILayout.Space(6f);
+        }
+
+        private static void ReloadExternalProfilesFromUi()
+        {
+            try
+            {
+                ExternalProfileLoadSummary s = CecExternalProfileLoader.Reload(reloadConfig: true);
+                string msg = s.Enabled
+                    ? $"Reloaded external profiles: {s.PlatformCount}P / {s.RadarCount}R / {s.MissileCount}M from {s.LoadedFileCount} file(s), {s.Warnings.Count} warning(s) (AllowExternalOverrides={s.AllowExternalOverrides})."
+                    : "Reloaded config: External profiles are disabled (EnableExternalProfiles=false).";
+                _lastReloadStatus = msg;
+                LogToDm($"[CEC] {msg}", s.Warnings.Count > 0 ? "yellow" : "cyan");
+            }
+            catch (Exception ex)
+            {
+                _lastReloadStatus = $"Reload failed: {ex.Message}";
+                LogToDm($"[CEC] Reload External Profiles failed: {ex.Message}", "red");
+                CecPlugin.Log?.LogWarning($"[CEC] ReloadExternalProfilesFromUi error: {ex}");
+            }
+        }
+
+        private static string FormatProfileSource(ProfileSourceInfo source)
+        {
+            switch (source.Kind)
+            {
+                case ProfileSourceKind.BuiltIn:
+                    return "<color=lime>Built-in</color>";
+                case ProfileSourceKind.External:
+                    return $"<color=#4FC3F7>{source.DisplayTag}</color>";
+                default:
+                    return "<color=orange>Default Tier 3</color>";
+            }
         }
 
         private static void ToggleShipEmcon(ObjectBase platform)
@@ -879,7 +1028,9 @@ namespace CecMod
             }
 
             StringBuilder sb = new StringBuilder();
-            sb.Append($"[CEC Diagnostic] Shooter: {shooter.FullIDData()} | Tier: {CecCapability.GetPlatformProfile(shooter).CecTier}");
+            var shooterProf = CecCapability.GetPlatformProfile(shooter);
+            var shooterSrc = CecCapability.GetPlatformProfileSource(shooter);
+            sb.Append($"[CEC Diagnostic] Shooter: {shooter.FullIDData()} | Tier: {shooterProf.CecTier} | Source: {shooterSrc.DisplayTag}");
             if (target != null)
             {
                 bool localSight = CecCapability.HasLocalRadarSight(shooter, target);

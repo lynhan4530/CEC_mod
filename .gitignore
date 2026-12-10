@@ -1,5 +1,7 @@
 # Temporary build artifacts
 CecMod/obj/Debug/
+CecMod.Tests/bin/
+CecMod.Tests/obj/
 *.tmp
 *.log
 __pycache__/

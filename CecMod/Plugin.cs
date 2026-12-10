@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -11,7 +12,7 @@ namespace CecMod
     {
         public const string PluginGuid = "com.cecmod.seapower";
         public const string PluginName = "Sea Power CEC";
-        public const string PluginVersion = "0.9.6";
+        public const string PluginVersion = "0.9.7";
 
         /// <summary>Shared logger for the patches.</summary>
         internal static ManualLogSource Log;
@@ -24,10 +25,10 @@ namespace CecMod
 
         private void Awake()
         {
-            InitializeCore(Logger);
+            InitializeCore(Logger, Config);
         }
 
-        internal static void InitializeCore(ManualLogSource logger)
+        internal static void InitializeCore(ManualLogSource logger, ConfigFile config = null)
         {
             if (IsLoaded)
             {
@@ -38,6 +39,8 @@ namespace CecMod
             IsLoaded = true;
             Log = logger ?? BepInEx.Logging.Logger.CreateLogSource(PluginName);
             PatchErrors.Clear();
+
+            CecConfig.Bind(config);
 
             var harmony = new Harmony(PluginGuid);
             Type[] types = AccessTools.GetTypesFromAssembly(typeof(CecPlugin).Assembly);
@@ -56,6 +59,15 @@ namespace CecMod
                     PatchErrors.Add($"{type.Name}: {ex.Message}");
                     Log.LogError($"[CEC] Harmony patch failed for {type.FullName}: {ex}");
                 }
+            }
+
+            try
+            {
+                CecExternalProfileLoader.EnsureLoaded();
+            }
+            catch (Exception ex)
+            {
+                Log.LogWarning($"[CEC] External profile startup scan failed: {ex}");
             }
 
             try

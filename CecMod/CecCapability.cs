@@ -37,8 +37,6 @@ namespace CecMod
             PlaJoint = PlanNaval | PlaAir
         }
 
-        private const string P2027Suffix = " (P2027)";
-
         private static readonly ConditionalWeakTable<WeaponSystem, HashSet<SensorSystem>> _injectedSensors =
             new ConditionalWeakTable<WeaponSystem, HashSet<SensorSystem>>();
 
@@ -54,20 +52,12 @@ namespace CecMod
             new ConditionalWeakTable<WeaponSystem, ConsortRefreshState>();
 
         // =========================================================================================
-        // 1. PROFILE RESOLVERS & LOOKUPS ($O(1)$ from CecDataTables)
+        // 1. PROFILE RESOLVERS & LOOKUPS ($O(1)$ fast path via CecExternalProfileLoader + CecDataTables)
         // =========================================================================================
 
         public static string NormalizeRadarKey(string systemName)
         {
-            if (string.IsNullOrEmpty(systemName))
-                return string.Empty;
-
-            if (systemName.EndsWith(P2027Suffix, StringComparison.OrdinalIgnoreCase))
-            {
-                return systemName.Substring(0, systemName.Length - P2027Suffix.Length).TrimEnd();
-            }
-
-            return systemName;
+            return CecExternalProfileLoader.NormalizeKey(systemName);
         }
 
         public static PlatformProfile GetPlatformProfile(ObjectBase platform)
@@ -76,10 +66,18 @@ namespace CecMod
                 return PlatformProfile.DefaultTier3;
 
             string key = NormalizeRadarKey(platform._obp._objectIniName);
-            if (CecDataTables.Platforms.TryGetValue(key, out var p))
+            if (CecExternalProfileLoader.TryGetPlatformProfile(key, out var p))
                 return p;
 
             return PlatformProfile.DefaultTier3;
+        }
+
+        public static ProfileSourceInfo GetPlatformProfileSource(ObjectBase platform)
+        {
+            if (platform?._obp == null || string.IsNullOrEmpty(platform._obp._objectIniName))
+                return ProfileSourceInfo.DefaultTier3;
+
+            return CecExternalProfileLoader.GetPlatformProfileSource(platform._obp._objectIniName);
         }
 
         public static RadarProfile GetRadarProfile(SensorSystemRadar radar)
@@ -88,10 +86,18 @@ namespace CecMod
                 return RadarProfile.DefaultTier3;
 
             string key = NormalizeRadarKey(radar._systemName);
-            if (CecDataTables.Radars.TryGetValue(key, out var r))
+            if (CecExternalProfileLoader.TryGetRadarProfile(key, out var r))
                 return r;
 
             return RadarProfile.DefaultTier3;
+        }
+
+        public static ProfileSourceInfo GetRadarProfileSource(SensorSystem radar)
+        {
+            if (radar == null || string.IsNullOrEmpty(radar._systemName))
+                return ProfileSourceInfo.DefaultTier3;
+
+            return CecExternalProfileLoader.GetRadarProfileSource(radar._systemName);
         }
 
         public static MissileProfile GetMissileProfile(AmmunitionParameters ap)
@@ -100,17 +106,25 @@ namespace CecMod
                 return MissileProfile.DefaultTier3;
 
             string key = NormalizeRadarKey(ap._ammunitionFileName);
-            if (CecDataTables.Missiles.TryGetValue(key, out var m))
+            if (CecExternalProfileLoader.TryGetMissileProfile(key, out var m))
                 return m;
 
             return MissileProfile.DefaultTier3;
+        }
+
+        public static ProfileSourceInfo GetMissileProfileSource(AmmunitionParameters ap)
+        {
+            if (ap == null || string.IsNullOrEmpty(ap._ammunitionFileName))
+                return ProfileSourceInfo.DefaultTier3;
+
+            return CecExternalProfileLoader.GetMissileProfileSource(ap._ammunitionFileName);
         }
 
         public static bool IsPureCwDishIlluminator(string systemName)
         {
             if (string.IsNullOrEmpty(systemName)) return false;
             string key = NormalizeRadarKey(systemName);
-            if (CecDataTables.Radars.TryGetValue(key, out var r))
+            if (CecExternalProfileLoader.TryGetRadarProfile(key, out var r))
                 return r.IsPureCwIlluminator;
             return false;
         }
@@ -119,7 +133,7 @@ namespace CecMod
         {
             if (s == null || string.IsNullOrEmpty(s._systemName)) return false;
             string key = NormalizeRadarKey(s._systemName);
-            if (CecDataTables.Radars.TryGetValue(key, out var r))
+            if (CecExternalProfileLoader.TryGetRadarProfile(key, out var r))
                 return r.IsSyntheticDatalink;
             return false;
         }
@@ -144,7 +158,7 @@ namespace CecMod
         {
             if (s == null || string.IsNullOrEmpty(s._systemName)) return false;
             string key = NormalizeRadarKey(s._systemName);
-            if (CecDataTables.Radars.TryGetValue(key, out var r))
+            if (CecExternalProfileLoader.TryGetRadarProfile(key, out var r))
                 return r.IsAwacs;
             return false;
         }
@@ -153,7 +167,7 @@ namespace CecMod
         {
             if (r == null || string.IsNullOrEmpty(r._systemName)) return SarhIllumFamily.None;
             string key = NormalizeRadarKey(r._systemName);
-            if (CecDataTables.Radars.TryGetValue(key, out var prof))
+            if (CecExternalProfileLoader.TryGetRadarProfile(key, out var prof))
                 return prof.SarhIllumFamily;
             return SarhIllumFamily.None;
         }
