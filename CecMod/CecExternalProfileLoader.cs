@@ -666,11 +666,19 @@ namespace CecMod
             List<ExternalIniSource> output,
             List<string> ioWarnings)
         {
-            // 1. <ModRoot>/cec_profiles.ini
+            // 1. <ModRoot>/cec_profiles.ini (canonical)
             string rootIni = Path.Combine(modDir.RootPath, "cec_profiles.ini");
             if (File.Exists(rootIni))
             {
                 TryReadIniFile(modDir.ModName, rootIni, output, ioWarnings);
+            }
+
+            // 1b. <ModRoot>/cec-profiles.ini (common hyphenated filename typo fallback)
+            string hyphenIni = Path.Combine(modDir.RootPath, "cec-profiles.ini");
+            if (File.Exists(hyphenIni))
+            {
+                ioWarnings.Add($"[{modDir.ModName}] Loaded hyphenated filename 'cec-profiles.ini' — rename to 'cec_profiles.ini' (canonical).");
+                TryReadIniFile(modDir.ModName, hyphenIni, output, ioWarnings);
             }
 
             // 2. <ModRoot>/cec/*.ini (deterministic case-insensitive alphabetical order)
@@ -914,6 +922,16 @@ namespace CecMod
                         }
 
                         string normalizedId = NormalizeKey(rawId);
+                        if ((kind == SectionKind.Platform || kind == SectionKind.Missile)
+                            && normalizedId.EndsWith(".ini", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string stripped = normalizedId.Substring(0, normalizedId.Length - 4).TrimEnd();
+                            if (!string.IsNullOrEmpty(stripped))
+                            {
+                                warnings.Add($"{fileLabel}:{lineNo}: Stripped '.ini' extension from [{kind}:{rawId}] -> '{stripped}'.");
+                                normalizedId = stripped;
+                            }
+                        }
                         if (string.IsNullOrEmpty(normalizedId))
                         {
                             warnings.Add($"{fileLabel}:{lineNo}: Empty entity ID in '[{headerInner}]' — skipping section.");
@@ -1883,6 +1901,8 @@ namespace CecMod
                 case "tadlj":
                 case "tadilj":
                 case "meteordl":
+                case "paamsc2":
+                case "paams":
                     flag = DatalinkStandard.Link16;
                     return true;
                 case "link11":
@@ -1897,6 +1917,7 @@ namespace CecMod
                     flag = DatalinkStandard.Madl;
                     return true;
                 case "jsidls":
+                case "planjsidls":
                 case "plajoint":
                     flag = DatalinkStandard.Jsidls;
                     return true;
@@ -1907,6 +1928,8 @@ namespace CecMod
                 case "ruforttvm":
                 case "forttvm":
                 case "fort":
+                case "fortpoliment":
+                case "poliment":
                     flag = DatalinkStandard.RuFortTvm;
                     return true;
                 case "tks2apd518":
@@ -1945,6 +1968,12 @@ namespace CecMod
                 case "natocw":
                 case "xbandcw":
                 case "spg62":
+                case "euroicwi":
+                case "icwi":
+                case "aspidecw":
+                case "aspide":
+                case "taiwanskybow":
+                case "skybow":
                     family = SarhIllumFamily.UsNatoXBandCw;
                     return true;
                 case "ruforttvm":
@@ -1955,14 +1984,19 @@ namespace CecMod
                 case "rushtilcw":
                 case "shtilcw":
                 case "shtil":
+                case "rubukcw":
+                case "bukcw":
+                case "buk":
                     family = SarhIllumFamily.RuShtilCw;
                     return true;
                 case "planhhq9":
+                case "plantvm":
                 case "hhq9":
                 case "hq9":
                     family = SarhIllumFamily.PlanHhq9;
                     return true;
                 case "planhhq16":
+                case "planshtilcw":
                 case "hhq16":
                 case "hq16":
                     family = SarhIllumFamily.PlanHhq16;
@@ -2016,6 +2050,9 @@ namespace CecMod
                 case "arm":
                 case "antiradiation":
                 case "antiradar":
+                case "passive":
+                case "passiveradar":
+                case "passiveradarhoming":
                     family = GuidanceFamily.ARM;
                     return true;
                 case "other":

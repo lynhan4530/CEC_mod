@@ -2,6 +2,25 @@
 
 All notable changes to **Sea Power CEC (`CecMod`)** are documented in this file.
 
+## [0.9.9] - 2026-12-18
+
+### Fixed
+- **100% Vanilla Unit Datalink Coverage & Eliminated Fake `Link 11` Fallback (`data/cec_tables/03_Ships.csv`, `04_Aircraft.csv`, `06_Missiles.csv`, `tools/generate_cec_tables.py`)**:
+  - Changed `PlatformProfile.DefaultTier3` from `CecTier.Tier3 / DatalinkStandard.Link11` to `CecTier.Tier0 / DatalinkStandard.None` (`Unlisted Platform (No Tactical Datalink)`) so unlisted units can never fabricate NATO `Link 11`.
+  - Cataloged all remaining vanilla *Sea Power* platforms and munitions (`+242` vessels & `+51` SAM/EWR land sites → `807` total in `03_Ships.csv`; `+140` aircraft → `408` total in `04_Aircraft.csv`; `+118` missiles → `528` total in `06_Missiles.csv`) and reclassified 18 misclassified Cold War units (`usn_f-4j`, `usn_f-14a/b`, `usn_fa-18a`, `usaf_f-15a/c`, `usn_ff_knox*`, `usn_dd_gearing*`, `usn_phm_pegasus`, `usn_aoe_sacramento`, `ir_ptg_combattante_II`, `usa_ah-64d`, `am_tornado_ids/ecr`, `wp_mig-23mld`, `wp_mig-29a`, civilians, non-OTH submarines) to `Tier 0 / None`, while assigning verified `Link 11` (`usn_p-3c`, `usn_s-3a`, `rn_nimrod_mr1`, RN ADAWS/CAAIS ships, JMSDF OYQ ships, NATO NADGE/EWR sites) and `RuNaval Tactical` / `Fort-TVM` (`wp_tu-95rt`, `wp_ka-25ts`, `wp_p-42_rldn`, `wp_bpk_kara`, `wp_rkr_kresta1/kynda`, `wp_ssgn_oscar1`, `wp_sam_site_sa-10`).
+  - Regenerated `CecMod/CecDataTables.g.cs` and `docs/index.html`, and added `VanillaPlatformDatalinkAccuracy` unit tests.
+- **External `[Missile:...]` Profile Loading, Templates & Builder Enums**:
+  - Updated `docs/cec_profiles.template.ini` and `tools/generate_github_pages.py` (regenerating `docs/index.html`) to emit only canonical `DatalinkStandard`, `SarhIllumFamily`, and `GuidanceFamily` enum names instead of stale names (`Passive`, `EuroIcwi`, `RuBukCw`, `PlanTvm`, `PlanShtilCw`, `TaiwanSkyBow`, `AspideCw`, `PaamsC2`, `FortPoliment`, `PlanJsidls`).
+  - Added backward-compatible aliases for those legacy template/builder enum names in `CecExternalProfileLoader.cs`, added hyphenated `cec-profiles.ini` filename fallback with a rename warning, stripped accidental `.ini` extensions from `[Platform:<id>.ini]` / `[Missile:<id>.ini]` headers with a warning, and added a carried **Missile Profiles** source summary to `CecDebugOverlay` (`Alt+F10` / `Ctrl+F10`).
+- **Mid-Era Ship Tier Audit (`data/cec_tables/03_Ships.csv`, `05_Radars.csv`)**:
+  - Downgraded misclassified Cold War / mid-era / non-CEC ships from `Tier 1 (USG-2 CEC / Link 16)` to their historical tiers: `rnn_ffg_van_heemskerck`, `rnn_ffg_karel`, `ran_ddg_perth_91`, `usn_cv_forrestal_75_mfd`, `ko_pkg-711`, `ins_F-47` → `Tier 3 (Link 11)`; `usn_cvn_nimitz_mfd`, `jmsdf_kongo_1991`, `jmsdf_chokai_1991`, `jmsdf_kirishima_1991`, `jmsdf_myoko_1991`, `jmsdf_kongo_visual_test`, `ko_ddh-971`, `ko_ffg-811`, `ko_lph-6111`, `ran_lhd_canberra`, `rn_ff_type23` → `Tier 2 (Link 16 / Link 11)`.
+  - Corrected inverted/misclassified ships: `ran_ddg_hobart` → `Tier 1 (USG-2 CEC / Link 16)`, `rcn_ddg_iroquois_trump` & `usn_ffg_oliver_hazard_perry_mlu` → `Tier 2`, and 1970s/1980s Link 11 ships (`rcn_ddh_iroquois_72`, `usn_ffg_oliver_hazard_perry`, `usn_ffg_oliver_hazard_perry_longhull`, `ran_ffg_adelaide_shorthull`, `usn_ddg_adams_late`, `usn_dd_spruance_abl`, `usn_dd_spruance_vls`) → `Tier 3 (Link 11)`.
+  - Added `UsNatoXBandCw` to `ROC_TJ_STIR_FCR` in `data/cec_tables/05_Radars.csv` and regenerated `CecMod/CecDataTables.g.cs`.
+- **SARH & Terminal ARH Firing Gate Fixes (`CecCapability.CanSensorGuideAmmo`, `LaunchTimeCecPatch`, `RemoteEngagementPatch`)**:
+  - Fixed `CecCapability.CanSensorGuideAmmo` hard-blocking synthetic mid-course datalink nodes (`SYR-1`, `SYR-1_NTU`, `eu_AEGIS_BL5/9`, `eu_2T_Datalink`, `eu_tacticalpcgen1/2/3`, `eu_SAMPSON_guidance`, `eu_EMPAR_2`, `eu_JUWL`, `Mk92_Mod12_MCG`, etc.) when `ExtendedGuidance` is inactive, for `Tier 3` / custom unindexed missiles, or for `RadioCommand` mid-course weapons; explicitly scoped `IsNonAirSearchHelperSensor` (`GPS_Receiver`, `GLONASS`, etc.) to non-AAW weapons only.
+  - Fixed `CanSensorGuideAmmo` hard-blocking Terminal ARH / Command missiles on ships whose only compatible FCR is a tracking/CW dish (`STIR`, `MK92_FCS`, `MK-95`, `RTN-30X`, `LJG-316`, etc.) by deferring CW dishes to dedicated MFR/synthetic mid-course sensors via `PlatformHasDedicatedMidCourseSensor` when present while preserving own-ship fallback when absent (and blocking remote CW dishes from ARH handoff in `CanPerformMidCourseHandoff`), and allowed own-ship unmapped (`SarhIllumFamily == None`) CW illuminators to guide own-ship SARH missiles while `CanRadarIlluminateSarh` continues enforcing strict remote family matching.
+  - Guarded `LaunchTimeCecPatch.CheckTargetIsDetectableByFCR_Prefix` and `RemoteEngagementPatch.GetMaxRangeForFCR_Postfix` so orbital synthetic datalink nodes and GPS helper sensors never fake OTH air-target radar sight on Tier 2/3 platforms without local physical radar sight.
+
 ## [0.9.8] - 2026-12-10
 
 ### Added

@@ -137,7 +137,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sea Power CEC (v0.9.8) — Interactive Datalink Matrix & Unit Database</title>
+  <title>Sea Power CEC (v0.9.9) — Interactive Datalink Matrix & Unit Database</title>
   <style>
     :root {
       --bg-main: #070d17;
@@ -580,7 +580,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
   <header>
-    <h1>Cooperative Engagement Capability (CEC) — v0.9.8</h1>
+    <h1>Cooperative Engagement Capability (CEC) — v0.9.9</h1>
     <p>Interactive Datalink Compatibility Matrix & Verified Platform / Radar / Missile Capability Database for <em>Sea Power: Naval Combat in the Missile Age</em></p>
     <div class="stats-bar">
       <div class="stat-pill"><strong>10×10</strong> Pairwise Datalink Matrix</div>
@@ -711,7 +711,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <option value="TVM">TVM (Track-Via-Missile)</option>
                 <option value="IR">IR (Infrared)</option>
                 <option value="Command">Command</option>
-                <option value="Passive">Passive (ARM)</option>
+                <option value="ARM">ARM (Anti-Radiation / Passive Radar)</option>
                 <option value="Other">Other</option>
               </select>
             </div>
@@ -720,14 +720,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <select id="b-sarh" onchange="updateBuilderPreview()">
                 <option value="">(Inherit / None)</option>
                 <option value="None">None</option>
-                <option value="UsNatoXBandCw">UsNatoXBandCw (AEGIS SPG-62 / SM-2)</option>
-                <option value="EuroIcwi">EuroIcwi (APAR / ESSM / SM-2)</option>
-                <option value="RuFortTvm">RuFortTvm (S-300F/FM / 48N6)</option>
-                <option value="RuBukCw">RuBukCw (Buk / Shtil / 9M38)</option>
-                <option value="PlanTvm">PlanTvm (HHQ-9 / HQ-9 TVM)</option>
-                <option value="PlanShtilCw">PlanShtilCw (HHQ-16 / Orekh)</option>
-                <option value="TaiwanSkyBow">TaiwanSkyBow (TK-2 / TK-3)</option>
-                <option value="AspideCw">AspideCw (Albatros / Aspide)</option>
+                <option value="UsNatoXBandCw">UsNatoXBandCw (AEGIS SPG-62 / APAR / STIR / SM-2 / ESSM)</option>
+                <option value="RuFortTvm">RuFortTvm (S-300F/FM / Fort / 48N6)</option>
+                <option value="RuShtilCw">RuShtilCw (Buk / Shtil / Orekh / 9M38)</option>
+                <option value="PlanHhq9">PlanHhq9 (HHQ-9 / HQ-9 TVM)</option>
+                <option value="PlanHhq16">PlanHhq16 (HHQ-16 / HQ-16 CW)</option>
+                <option value="RuZaslonPesa">RuZaslonPesa (MiG-31 Zaslon / R-33)</option>
               </select>
             </div>
           </div>
@@ -740,12 +738,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               <label><input type="checkbox" value="Madl" onchange="updateBuilderPreview()" /> Madl</label>
               <label><input type="checkbox" value="Ifdl" onchange="updateBuilderPreview()" /> Ifdl</label>
               <label><input type="checkbox" value="Link16" checked onchange="updateBuilderPreview()" /> Link16</label>
-              <label><input type="checkbox" value="PaamsC2" onchange="updateBuilderPreview()" /> PaamsC2</label>
               <label><input type="checkbox" value="Link11" onchange="updateBuilderPreview()" /> Link11</label>
-              <label><input type="checkbox" value="FortPoliment" onchange="updateBuilderPreview()" /> FortPoliment</label>
-              <label><input type="checkbox" value="Tks2Apd518" onchange="updateBuilderPreview()" /> Tks2Apd518</label>
-              <label><input type="checkbox" value="PlanJsidls" onchange="updateBuilderPreview()" /> PlanJsidls</label>
+              <label><input type="checkbox" value="Jsidls" onchange="updateBuilderPreview()" /> Jsidls</label>
               <label><input type="checkbox" value="Hn900" onchange="updateBuilderPreview()" /> Hn900</label>
+              <label><input type="checkbox" value="RuFortTvm" onchange="updateBuilderPreview()" /> RuFortTvm</label>
+              <label><input type="checkbox" value="Tks2Apd518" onchange="updateBuilderPreview()" /> Tks2Apd518</label>
+              <label><input type="checkbox" value="RuNavalTactical" onchange="updateBuilderPreview()" /> RuNavalTactical</label>
+              <label><input type="checkbox" value="SatcomUplink" onchange="updateBuilderPreview()" /> SatcomUplink</label>
             </div>
           </div>
 

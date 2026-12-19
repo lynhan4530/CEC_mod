@@ -1,4 +1,4 @@
-[h1]Cooperative Engagement Capability (CEC) — v0.9.8[/h1]
+[h1]Cooperative Engagement Capability (CEC) — v0.9.9[/h1]
 
 Brings authentic ship-to-ship and airborne [b]Cooperative Engagement Capability (CEC)[/b], [b]Launch-on-Remote (LOR)[/b], and [b]Engage-on-Remote / Forward Pass[/b] networked warfare to [i]Sea Power: Naval Combat in the Missile Age[/i] — with [b]zero INI file overrides[/b] and seamless support for both [b]Vanilla Sea Power[/b] and [b]ExtendedGuidance[/b].
 
@@ -6,11 +6,12 @@ Brings authentic ship-to-ship and airborne [b]Cooperative Engagement Capability 
 
 [hr][/hr]
 [h2]Real-World 3-Tier CEC & Datalink Engine[/h2]
-Evaluates [b]514 ships & SAM batteries, 268 aircraft, 557 radars, and 410 missiles[/b] in real time through a [b]10x10 datalink compatibility matrix[/b] and 4/3-earth radio-horizon physics:
+Evaluates [b]807 ships & SAM batteries, 408 aircraft, 557 radars, and 528 missiles[/b] (100% of Vanilla Sea Power units + major Workshop packs) in real time through a [b]10x10 datalink compatibility matrix[/b] and 4/3-earth radio-horizon physics:
 [list]
 [*][b]Tier 1 — Full CEC / "A-Shoot-B-Guide":[/b] Blind Over-The-Horizon (OTH) and silent [b]EMCON[/b] Launch-on-Remote via AWACS or surface consorts, third-party mid-course guidance, and [b]Forward Pass[/b] / [b]Own-Ship Terminal SARH LOR[/b]. Includes stealth [b]MADL / IFDL intra-flight isolation[/b] with airborne gateway bridging ([i]E-2D, F/A-18E/F Block III[/i]).
 [*][b]Tier 2 — Mid-Course Cooperative (Link 16 / HN-900 / Fort-TVM):[/b] Requires local radar lock to fire (no blind OTH launch), with consort/AWACS mid-course handoff and track rescue if the shooter enters EMCON, is jammed, loses LOS, or is sunk.
 [*][b]Tier 3 — Cold War Local Guidance Only (Link 11 / Legacy):[/b] Self-contained local FCR guidance only — datalinks act strictly as track relays with no fictional Cold War OTH blind-firing.
+[*][b]Tier 0 — No Tactical Track Net:[/b] Legacy non-NTDS warships, Cold War fighters without Link 11/16, civilian traffic, and unlisted platforms fight strictly on onboard sensors without fabricating Link 11.
 [/list]
 
 [hr][/hr]
@@ -40,7 +41,7 @@ Evaluates [b]514 ships & SAM batteries, 268 aircraft, 557 radars, and 410 missil
 Making your custom ships, aircraft, SAMs, radars, or missiles work with Sea Power CEC takes less than 2 minutes and requires [b]no C# code or DLL dependency[/b]:
 [olist]
 [*][b]Grab the Starter Template:[/b] Copy [i]cec_profiles.template.ini[/i] from this Workshop mod folder (or download it from our [url=https://lynhan4530.github.io/CEC_mod/#modders][b]Interactive Profile Builder[/b][/url] / [url=https://github.com/lynhan4530/CEC_mod/blob/main/docs/cec_profiles.template.ini][b]GitHub Template[/b][/url]) and rename it to [i]<YourModRoot>/cec_profiles.ini[/i] (or split files into [i]<YourModRoot>/cec/*.ini[/i]).
-[*][b]Inherit or Define Profiles:[/b] Use [i]CopyFrom=[/i] to inherit any of the 1,749 built-in verified units/radars/missiles in 2 lines — e.g. [i][Platform:my_mod_ddg][/i] + [i]CopyFrom = usn_ddg_burke_f2a_079[/i] — or customize Tier, Datalinks, SARH Family, and Guidance flags.
+[*][b]Inherit or Define Profiles:[/b] Use [i]CopyFrom=[/i] to inherit any of the 2,300 built-in verified units/radars/missiles in 2 lines — e.g. [i][Platform:my_mod_ddg][/i] + [i]CopyFrom = usn_ddg_burke_f2a_079[/i] — or customize Tier, Datalinks, SARH Family, and Guidance flags.
 [*][b]Verify Live In-Game:[/b] Open [b]Alt + F10[/b] / [b]Ctrl + F10[/b] -> [b]CEC[/b] to confirm [i]Profile Source: External: <YourMod>[/i], check warnings, and click [b]Reload External Profiles[/b] to iterate without restarting!
 [/olist]
 [b]Full Modder Guide & Schema Reference:[/b] [url=https://github.com/lynhan4530/CEC_mod/blob/main/docs/MODDER_GUIDE.md]MODDER_GUIDE.md[/url] | [b]Interactive Builder:[/b] [url=https://lynhan4530.github.io/CEC_mod/#modders]lynhan4530.github.io/CEC_mod/#modders[/url]
