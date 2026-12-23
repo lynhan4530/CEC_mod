@@ -1,4 +1,9 @@
-# Sea Power CEC (`CecMod`)
+# [DEPRECATED] Sea Power CEC (`CecMod`)
+
+> [!WARNING]
+> **This standalone mod is deprecated and no longer receives updates.**  
+> All CEC features, bug fixes, and active development (including realistic datalink horizons, 1-hop OTH relay, progressive radar battle damage, and CIC integration) have been merged into **[SPEAR — Sea Power: Enhanced All-Domain Realism](https://github.com/lynhan4530/SPEAR)** (GPLv3), which unifies **DynamicRCS**, **DynamicIR**, **CEC**, **DynamicEW**, **Radar**, **Seeker**, and **CIC** into a single zero-override package.  
+> **Upgrade:** Unsubscribe/disable this standalone, subscribe to **[SPEAR on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3861854208)** ([GitHub](https://github.com/lynhan4530/SPEAR)), and restart — your standalone settings migrate automatically. See the **[CEC Wiki Guide](https://github.com/lynhan4530/SPEAR/wiki/CEC)**.
 
 Real-world **Cooperative Engagement Capability (CEC)**, **Launch-on-Remote (LOR)**, **Forward Pass SARH**, and **10×10 Datalink Compatibility Matrix** for *Sea Power: Naval Combat in the Missile Age* — with **zero `.ini` file overrides** and seamless support for both **Vanilla Sea Power** and **ExtendedGuidance**.
 

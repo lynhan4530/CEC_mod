@@ -1,58 +1,23 @@
-[h1]Cooperative Engagement Capability (CEC) — v0.9.9[/h1]
+[h1][DEPRECATED — SUPERSEDED BY SPEAR][/h1]
+[b]This standalone mod is deprecated and no longer receives updates.[/b]
 
-Brings authentic ship-to-ship and airborne [b]Cooperative Engagement Capability (CEC)[/b], [b]Launch-on-Remote (LOR)[/b], and [b]Engage-on-Remote / Forward Pass[/b] networked warfare to [i]Sea Power: Naval Combat in the Missile Age[/i] — with [b]zero INI file overrides[/b] and seamless support for both [b]Vanilla Sea Power[/b] and [b]ExtendedGuidance[/b].
+All CEC features, bug fixes, and active development (including per-standard datalink horizons, 1-hop OTH relay, progressive radar battle-damage degradation, repair recovery, and CIC integration) have been merged into [b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861854208]SPEAR — Sea Power: Enhanced All-Domain Realism[/url][/b], which unifies [b]DynamicRCS[/b], [b]DynamicIR[/b], [b]CEC[/b], [b]DynamicEW[/b], [b]Radar[/b], [b]Seeker[/b], and [b]CIC[/b] into one zero-override package.
 
-[b]Interactive Unit Database, 10x10 Matrix & Modder Profile Builder:[/b] [url=https://lynhan4530.github.io/CEC_mod/]https://lynhan4530.github.io/CEC_mod/[/url]
-
-[hr][/hr]
-[h2]Real-World 3-Tier CEC & Datalink Engine[/h2]
-Evaluates [b]807 ships & SAM batteries, 408 aircraft, 557 radars, and 528 missiles[/b] (100% of Vanilla Sea Power units + major Workshop packs) in real time through a [b]10x10 datalink compatibility matrix[/b] and 4/3-earth radio-horizon physics:
-[list]
-[*][b]Tier 1 — Full CEC / "A-Shoot-B-Guide":[/b] Blind Over-The-Horizon (OTH) and silent [b]EMCON[/b] Launch-on-Remote via AWACS or surface consorts, third-party mid-course guidance, and [b]Forward Pass[/b] / [b]Own-Ship Terminal SARH LOR[/b]. Includes stealth [b]MADL / IFDL intra-flight isolation[/b] with airborne gateway bridging ([i]E-2D, F/A-18E/F Block III[/i]).
-[*][b]Tier 2 — Mid-Course Cooperative (Link 16 / HN-900 / Fort-TVM):[/b] Requires local radar lock to fire (no blind OTH launch), with consort/AWACS mid-course handoff and track rescue if the shooter enters EMCON, is jammed, loses LOS, or is sunk.
-[*][b]Tier 3 — Cold War Local Guidance Only (Link 11 / Legacy):[/b] Self-contained local FCR guidance only — datalinks act strictly as track relays with no fictional Cold War OTH blind-firing.
-[*][b]Tier 0 — No Tactical Track Net:[/b] Legacy non-NTDS warships, Cold War fighters without Link 11/16, civilian traffic, and unlisted platforms fight strictly on onboard sensors without fabricating Link 11.
+[h2]How to Upgrade to SPEAR[/h2]
+[list=1]
+[*]Unsubscribe from (or disable) this standalone mod and any other deprecated standalone mods ([i]DynamicRCS[/i], [i]DynamicIR[/i], [i]DynamicEW[/i]).
+[*]Subscribe to and enable [b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3861854208]SPEAR[/url][/b] (requires BepInEx 5.4.x, Harmony 2.2, and Keel).
+[*]Restart [i]Sea Power[/i] — SPEAR automatically migrates your existing standalone configuration on first launch.
 [/list]
 
+[b]CEC Player Manual (SPEAR Wiki):[/b] [url=https://github.com/lynhan4530/SPEAR/wiki/CEC]https://github.com/lynhan4530/SPEAR/wiki/CEC[/url]
+[b]SPEAR Source Code (GPLv3) & Roadmap:[/b] [url=https://github.com/lynhan4530/SPEAR]https://github.com/lynhan4530/SPEAR[/url]
+
 [hr][/hr]
-[h2]Core Features[/h2]
+
+[h2]What This Legacy Mod Included (Now Inside SPEAR)[/h2]
 [list]
-[*][b]Silent EMCON & Autonomous AI ("Weapons Free"):[/b] Tier 1 ships and fighters engage remote AWACS/consort tracks manually or under [i]Weapons Free[/i] without waking up their own radars.
-[*][b]Contextual Attack Hover Telemetry (Zero Map Clutter):[/b] Keeps the tactical map clean and shows color-coded qualification only when hovering an OTH target in attack mode:
-  [list]
-  [*][b]Green:[/b] [i]Forward Pass: {Consort} [{Illuminator}][/i] (Remote consort CW illuminator covers terminal SARH)
-  [*][b]Cyan:[/b] [i]CEC Track: {Guider} [{Protocol} | Tier 1][/i] (ARH blind OTH) or [i]CEC LOR: {Tracker} [Own {Illuminator} Terminal][/i]
-  [*][b]Yellow:[/b] [i]Cued via {Protocol} (Local radar lock required to fire)[/i] — attack cursor stays unlocked for pursuit/intercept orders.
-  [/list]
-[*][b]Dynamic Mid-Flight Handoff & Doctrinal SARH Families:[/b] Automatic consort/AWACS takeover on link loss or sunk launcher, instant standby CW illuminator wake-up, and strict X/C-band CW vs. ICWI vs. TVM illuminator compatibility.
-[*][b]Live Bottom-Bar Guider HUD:[/b] Displays the active guiding/illuminating unit ID, platform name, and datalink tier on the missile status panel.
+[*]4-tier Cooperative Engagement Capability (CEC / NIFC-CA, Link 16 / HN-900 / Fort-TVM, Link 11, standalone) and 10x10 datalink matrix.
+[*]Launch-on-Remote (OTH & EMCON), Engage-on-Remote, Forward Pass SARH, mid-flight handoffs, and MADL/IFDL stealth gateways.
+[*]Now expanded inside SPEAR with realistic datalink horizons, 1-hop OTH relaying, progressive radar battle damage, and CIC OODA integration.
 [/list]
-
-[hr][/hr]
-[h2]Seamless Vanilla & ExtendedGuidance Bridge[/h2]
-[list]
-[*][b]Dual-Engine Support:[/b] Works out of the box in [b]Vanilla Sea Power[/b] AND with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3784474738][b]ExtendedGuidance[/b][/url] via a built-in 15-hook runtime bridge (zero hard dependency).
-[*][b]Out-of-the-Box Mod Support (Zero INI Overrides):[/b] Pre-configured for [b]Vanilla[/b], [b]Pacific 2027 - Dynamic Campaign[/b], [b]Euromod[/b] ([i]Main Pack, Modern US Navy, British, French/CDG, German F124/F125/F126/F127, Italian PPX/PPA, Dutch, Spanish, Scandinavian/NASAMS, Australian/RAN, JMSDF, ROKN/FFX Batch IV, Indian, Chilean, Canadian, Taiwan[/i]), [b]Republic of China Armed Forces (ROCAF) & Modern ROCN[/b] ([i]E-2K, F-16V, F-CK-1, Mirage 2000-5, Tuo Chiang, Yu Shan, Kee Lung, TK-3 Sky Bow III[/i]), [b]PLAN Pack, PLAAF Aircraft Pack & Chinese Ground Pack[/b] ([i]J-20A, J-35, J-36, J-50, J-16, J-15, J-10C, KJ-500/600/3000, Y-9DZ/JZ/LG, Shandong, Liaoning, HQ-9B/9C/16/19/22A[/i]), [b]Russian Navy 21, Kirov II Refits (2016 & 2025) & S-400 SAM[/b] ([i]Kirov II 2016/2025, Kuznetsov, Buyan-M, A-50, MiG-29K/M/SMT, MiG-31/R-77ME, Su-27/30SM2/33/35, Su-57, Tu-160, Buk-M2/M3, S-300PMU2/S-400[/i]), [b]US Naval Aviation & Strategic Strike[/b] ([i]Ford CVN, F-35B/C Blk 4, F-22, F-15E/EX/K, F-16C, AV-8B+, E-2D/C 2000, P-8A, MH-60R, B-1B, B-2A, B-52H, MQ-9, RQ-170, Modern AEW&C[/i]), [b]JASDF F-2A/EC-2, French/Allied Mirage 2000-5/9, Eurofighter, Rafale, Gripen, GlobalEye[/b], and [b]SAM Pack / Dingtools Weapons[/b].
-[*][b]External Modder Profile Support (Zero DLL Dependency):[/b] Third-party mod authors can drop [i]cec_profiles.ini[/i] or [i]cec/*.ini[/i] into their mod folder to register custom [i][Platform:<id>][/i], [i][Radar:<id>][/i], and [i][Missile:<id>][/i] profiles with [i]CopyFrom=[/i] inheritance and automatic real-world doctrinal guardrails — while verified built-in profiles stay protected by default ([i]AllowExternalOverrides = false[/i] in [i]BepInEx/config/com.cecmod.seapower.cfg[/i]).
-[/list]
-
-[hr][/hr]
-[h2]For Mod Authors: Add CEC Support to Your Mod (No Coding Required)[/h2]
-Making your custom ships, aircraft, SAMs, radars, or missiles work with Sea Power CEC takes less than 2 minutes and requires [b]no C# code or DLL dependency[/b]:
-[olist]
-[*][b]Grab the Starter Template:[/b] Copy [i]cec_profiles.template.ini[/i] from this Workshop mod folder (or download it from our [url=https://lynhan4530.github.io/CEC_mod/#modders][b]Interactive Profile Builder[/b][/url] / [url=https://github.com/lynhan4530/CEC_mod/blob/main/docs/cec_profiles.template.ini][b]GitHub Template[/b][/url]) and rename it to [i]<YourModRoot>/cec_profiles.ini[/i] (or split files into [i]<YourModRoot>/cec/*.ini[/i]).
-[*][b]Inherit or Define Profiles:[/b] Use [i]CopyFrom=[/i] to inherit any of the 2,300 built-in verified units/radars/missiles in 2 lines — e.g. [i][Platform:my_mod_ddg][/i] + [i]CopyFrom = usn_ddg_burke_f2a_079[/i] — or customize Tier, Datalinks, SARH Family, and Guidance flags.
-[*][b]Verify Live In-Game:[/b] Open [b]Alt + F10[/b] / [b]Ctrl + F10[/b] -> [b]CEC[/b] to confirm [i]Profile Source: External: <YourMod>[/i], check warnings, and click [b]Reload External Profiles[/b] to iterate without restarting!
-[/olist]
-[b]Full Modder Guide & Schema Reference:[/b] [url=https://github.com/lynhan4530/CEC_mod/blob/main/docs/MODDER_GUIDE.md]MODDER_GUIDE.md[/url] | [b]Interactive Builder:[/b] [url=https://lynhan4530.github.io/CEC_mod/#modders]lynhan4530.github.io/CEC_mod/#modders[/url]
-
-[hr][/hr]
-[h2]In-Game Diagnostic Overlay (Alt + F10 / Ctrl + F10)[/h2]
-Press [b]Alt + F10[/b] or [b]Ctrl + F10[/b] (or click [b]CEC[/b] on the F10 toolbar) to inspect live unit [b]CEC Tier, Profile Source (Built-in / External / Default Tier 3), Datalinks, Gateway & EMCON state[/b], [b]Consort Range vs. 4/3-Earth Horizon Reach[/b], [b]Launch-on-Remote gating[/b], [b]Weapon State / Firing Arcs[/b], [b]Autonomous AI (Weapons Free)[/b] diagnostics, and [b]External Load Warnings[/b] — with a live [b]Reload External Profiles[/b] button.
-
-[hr][/hr]
-[h2]Installation Requirements[/h2]
-[olist]
-[*]Install [b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835527459]Keel[/url][/b] (following Keel's installation / BepInEx setup instructions).
-[*]Subscribe and enable [b]Cooperative Engagement Capability (CEC)[/b] [b]below Keel[/b] in Sea Power's Mod Manager, click Apply, and [b]restart the game[/b].
-[/olist]
